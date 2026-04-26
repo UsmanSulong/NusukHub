@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NusukHub — ฮัจ & อุมเราะห์</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Sarabun:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════
+   SHARED TOKENS
+══════════════════════════════════ */
+:root {
+  --gold:#C9A84C; --gold-light:#E8C97A; --gold-dim:rgba(201,168,76,0.15);
+  --emerald:#1A4A3A; --emerald-mid:#2D7A5F; --emerald-light:#4CAF85;
+  --cream:#FAF6EE; --sand:#F2E8D0;
+  --charcoal:#1C1C1C; --text:#2A2A2A; --text-mid:#666; --text-light:#999;
+  --border:rgba(0,0,0,0.08);
+  --shadow-sm:0 2px 12px rgba(0,0,0,0.06);
+  --shadow-md:0 8px 30px rgba(0,0,0,0.10);
+  --shadow-lg:0 20px 60px rgba(0,0,0,0.15);
+  --radius:16px;
+  /* admin dark */
+  --bg:#0F1117; --surface:#181C25; --surface2:#1F2435; --surface3:#252A3A;
+  --dborder:rgba(255,255,255,0.07); --dborder2:rgba(255,255,255,0.12);
+  --dtext:#E8EAF0; --dtext-mid:#8B92A8; --dtext-dim:#4A5068;
+  --red:#FF5B5B; --red-dim:rgba(255,91,91,0.1);
+  --blue:#5B9BFF; --blue-dim:rgba(91,155,255,0.1);
+  --demerald:#2ECC8F; --demerald-dim:rgba(46,204,143,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Sarabun',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--cream);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* ══ PAGE SWITCHER ══ */
+#customerView, #adminView { display:none; }
+#customerView.active { display:block; background:var(--cream); color:var(--text); min-height:100vh; }
+#adminView.active { display:flex; background:var(--bg); color:var(--dtext); min-height:100vh; }
+
+/* ══════════════════════════════════
+   CUSTOMER — NAV
+══════════════════════════════════ */
+.c-nav {
+  position:fixed; top:0; width:100%; z-index:200;
+  background:rgba(26,74,58,0.96); backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(201,168,76,0.25);
+  height:64px; display:flex; align-items:center;
+  padding:0 5%; justify-content:space-between;
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;color:var(--gold-light);letter-spacing:1px;text-decoration:none;}
+.logo span{color:rgba(255,255,255,0.5);}
+.c-nav-right{display:flex;align-items:center;gap:1rem;}
+.c-nav-contact{color:rgba(255,255,255,0.7);font-size:0.82rem;}
+.c-nav-contact strong{color:var(--gold-light);}
+.c-nav-btn{background:var(--gold);color:var(--charcoal);padding:8px 18px;border-radius:6px;font-weight:700;font-size:0.82rem;border:none;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;}
+.c-nav-btn:hover{background:var(--gold-light);}
+.admin-link-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);padding:7px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;}
+.admin-link-btn:hover{background:rgba(255,255,255,0.15);color:#fff;}
+
+/* ══ CUSTOMER — HERO ══ */
+.hero-mini{padding-top:64px;background:linear-gradient(160deg,var(--emerald) 0%,#0E2A1D 70%);padding-bottom:100px;text-align:center;position:relative;overflow:hidden;}
+.hero-mini::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(201,168,76,0.03) 40px,rgba(201,168,76,0.03) 41px);}
+.hero-glow{position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(201,168,76,0.12) 0%,transparent 70%);pointer-events:none;}
+.hero-inner{position:relative;padding:60px 5% 0;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);color:var(--gold-light);padding:6px 18px;border-radius:100px;font-size:0.78rem;font-weight:700;letter-spacing:1.5px;margin-bottom:1.2rem;}
+.hero-mini h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);color:#fff;font-weight:900;line-height:1.2;margin-bottom:.7rem;}
+.hero-mini h1 em{color:var(--gold-light);font-style:normal;}
+.hero-arabic{font-family:'Amiri',serif;font-size:1.3rem;color:rgba(201,168,76,0.55);direction:rtl;margin-bottom:1rem;}
+.hero-mini p{color:rgba(255,255,255,0.65);font-size:1rem;max-width:480px;margin:0 auto 2rem;line-height:1.7;}
+
+/* ══ FILTER ══ */
+.filter-section{max-width:1100px;margin:-50px auto 0;padding:0 5%;position:relative;z-index:10;}
+.filter-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:28px 32px;border:1px solid rgba(201,168,76,0.15);}
+.filter-row{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr auto;gap:12px;align-items:end;}
+.fld label{display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-mid);margin-bottom:5px;}
+.fld input,.fld select{width:100%;padding:10px 14px;border:1.5px solid #E5E5E5;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:0.9rem;color:var(--text);background:var(--cream);outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.fld input:focus,.fld select:focus{border-color:var(--gold);}
+.filter-btn{background:var(--emerald);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-family:'Sarabun',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap;height:42px;display:flex;align-items:center;gap:6px;}
+.filter-btn:hover{background:var(--emerald-mid);}
+.filter-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.ftag{background:var(--sand);color:var(--emerald);border:1px solid rgba(26,74,58,0.15);padding:4px 14px;border-radius:100px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.ftag:hover{background:var(--emerald);color:#fff;border-color:var(--emerald);}
+
+/* ══ PACKAGES ══ */
+.packages-section{max-width:1100px;margin:0 auto;padding:60px 5% 80px;}
+.sec-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;}
+.sec-label{font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--charcoal);}
+.result-count{color:var(--text-mid);font-size:0.9rem;}
+.result-count strong{color:var(--emerald);}
+.packages-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;}
+.pkg-card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:all .3s;box-shadow:var(--shadow-sm);cursor:pointer;display:flex;flex-direction:column;}
+.pkg-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:rgba(201,168,76,0.35);}
+.pkg-card.featured{border-color:var(--gold);box-shadow:0 4px 24px rgba(201,168,76,0.2);}
+.pkg-top{height:160px;position:relative;display:flex;align-items:center;justify-content:center;font-size:3.5rem;overflow:hidden;}
+.pkg-top img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.pkg-top-emoji{position:relative;z-index:1;}
+.pkg-top.g1{background:linear-gradient(135deg,#1A4A3A,#2D7A5F);}
+.pkg-top.g2{background:linear-gradient(135deg,#7B5200,#C9A84C);}
+.pkg-top.g3{background:linear-gradient(135deg,#1C1C3E,#3D3D70);}
+.pkg-top.g4{background:linear-gradient(135deg,#2C1810,#7A3B1E);}
+.pkg-top.g5{background:linear-gradient(135deg,#1A3A4A,#2D6A8F);}
+.pkg-top.g6{background:linear-gradient(135deg,#3A1A4A,#7A2D8F);}
+.pkg-ribbon{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--charcoal);font-size:0.68rem;font-weight:800;padding:3px 10px;border-radius:100px;z-index:2;}
+.pkg-ribbon.green{background:var(--emerald);color:#fff;}
+.pkg-body{padding:18px;flex:1;display:flex;flex-direction:column;}
+.pkg-type{font-size:0.68rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--emerald-mid);margin-bottom:4px;}
+.pkg-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:6px;line-height:1.3;}
+.pkg-saeh-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.saeh-dot{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:#fff;}
+.saeh-info{font-size:0.78rem;color:var(--text-mid);line-height:1.3;}
+.saeh-info strong{color:var(--text);font-weight:700;display:block;font-size:0.82rem;}
+.pkg-stars{color:var(--gold);font-size:0.78rem;margin-bottom:10px;}
+.pkg-stars span{color:var(--text-light);font-size:0.72rem;}
+.pkg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{background:rgba(26,74,58,0.07);color:var(--emerald);padding:3px 10px;border-radius:100px;font-size:0.72rem;font-weight:600;}
+.pkg-footer-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;border-top:1px solid #F2F2F2;}
+.price-label{font-size:0.68rem;color:var(--text-light);}
+.price-num{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;color:var(--emerald);line-height:1;}
+.price-num small{font-size:0.75rem;font-weight:400;color:var(--text-mid);font-family:'Sarabun',sans-serif;}
+.pkg-action-btns{display:flex;gap:6px;}
+.btn-detail{background:var(--emerald);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-family:'Sarabun',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-detail:hover{background:var(--emerald-mid);}
+.btn-cmp{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:7px 10px;font-size:0.8rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-cmp:hover,.btn-cmp.on{background:var(--gold);color:var(--charcoal);}
+
+/* ══ COMPARE BAR ══ */
+.compare-bar{position:fixed;bottom:0;left:0;right:0;z-index:150;background:var(--charcoal);border-top:2px solid var(--gold);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);}
+.compare-bar.visible{transform:translateY(0);}
+.compare-slots{display:flex;gap:10px;}
+.cslot{background:rgba(255,255,255,0.08);border:1.5px dashed rgba(255,255,255,0.2);border-radius:8px;padding:7px 14px;color:rgba(255,255,255,0.4);font-size:0.78rem;min-width:150px;transition:all .2s;position:relative;}
+.cslot.filled{border-style:solid;border-color:var(--gold);background:rgba(201,168,76,0.12);color:#fff;}
+.cslot .rm{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#ff4444;color:#fff;border:none;cursor:pointer;font-size:0.6rem;display:none;align-items:center;justify-content:center;}
+.cslot.filled .rm{display:flex;}
+.btn-cmp-now{background:var(--gold);color:var(--charcoal);border:none;border-radius:6px;padding:10px 22px;font-family:'Sarabun',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-cmp-now:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ══ MODALS ══ */
+.modal-bd{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bd.open{display:flex;}
+.modal-box{background:#fff;border-radius:20px;width:100%;max-height:90vh;overflow-y:auto;position:relative;animation:slideUp .3s ease;}
+.modal-hd{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;}
+.mclose{background:#F5F5F5;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;margin-left:10px;}
+.mclose:hover{background:#EBEBEB;}
+.modal-body-pad{padding:20px 28px 28px;}
+
+.m-type{font-size:0.68rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--emerald-mid);margin-bottom:3px;}
+.m-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;line-height:1.2;}
+.m-saeh-card{background:linear-gradient(135deg,var(--emerald),#0E2A1D);border-radius:12px;padding:18px 22px;display:flex;align-items:center;gap:14px;margin-bottom:20px;color:#fff;}
+.m-saeh-logo{width:52px;height:52px;border-radius:50%;border:2px solid rgba(201,168,76,0.4);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;background:rgba(255,255,255,0.1);flex-shrink:0;}
+.m-saeh-nm{font-weight:700;font-size:.95rem;margin-bottom:2px;}
+.m-saeh-lc{font-size:.78rem;color:rgba(255,255,255,0.65);margin-bottom:5px;}
+.mbadge{display:inline-block;background:rgba(201,168,76,0.2);border:1px solid rgba(201,168,76,0.4);color:var(--gold-light);padding:2px 9px;border-radius:100px;font-size:.65rem;font-weight:700;margin-right:4px;}
+.mbadge.g{background:rgba(76,175,133,0.2);border-color:rgba(76,175,133,0.4);color:#6EDCB0;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.m-info-box{background:var(--cream);border-radius:10px;padding:12px 14px;border:1px solid var(--border);}
+.m-info-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-light);margin-bottom:3px;}
+.m-info-val{font-weight:700;font-size:.9rem;color:var(--text);}
+.m-desc-t{font-weight:700;font-size:.88rem;margin-bottom:7px;color:var(--charcoal);}
+.m-desc{font-size:.88rem;color:var(--text-mid);line-height:1.75;margin-bottom:18px;}
+.m-includes{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:20px;}
+.inc-item{display:flex;align-items:center;gap:6px;font-size:.83rem;color:var(--text-mid);}
+.inc-item::before{content:'✓';color:var(--emerald-mid);font-weight:800;flex-shrink:0;}
+.m-price-row{background:var(--sand);border-radius:12px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;border:1px solid rgba(201,168,76,0.2);}
+.m-price-num{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--emerald);}
+.m-price-num small{font-size:.9rem;font-weight:400;color:var(--text-mid);font-family:'Sarabun',sans-serif;}
+.m-seats{font-size:.78rem;color:#e06;font-weight:600;margin-top:2px;}
+.m-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-book-m{background:var(--emerald);color:#fff;border:none;border-radius:8px;padding:13px;font-family:'Sarabun',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-book-m:hover{background:var(--emerald-mid);}
+.btn-contact-m{background:var(--gold);color:var(--charcoal);border:none;border-radius:8px;padding:13px;font-family:'Sarabun',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-contact-m:hover{background:var(--gold-light);}
+.m-contact-links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.clink{flex:1;min-width:120px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:8px;text-decoration:none;font-weight:600;font-size:.82rem;transition:all .2s;}
+.clink.ph{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7;}
+.clink.em{background:#E3F2FD;color:#1565C0;border:1px solid #90CAF9;}
+.clink.ln{background:#F1FFF1;color:#00B900;border:1px solid #A5D6A7;}
+.clink:hover{filter:brightness(.95);transform:translateY(-1px);}
+
+/* ══ BOOKING MODAL ══ */
+.bk-hd{background:linear-gradient(135deg,var(--emerald),#0E2A1D);padding:24px 28px;border-radius:20px 20px 0 0;position:relative;}
+.bk-hd h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.3rem;font-weight:900;margin-bottom:3px;}
+.bk-hd p{color:rgba(255,255,255,.65);font-size:.82rem;}
+.bk-hd .mclose{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.15);color:#fff;}
+.bk-pkg-mini{background:var(--sand);margin:18px 24px 0;border-radius:10px;padding:13px 15px;border:1px solid rgba(201,168,76,.2);display:flex;justify-content:space-between;align-items:center;}
+.bk-pkg-nm{font-weight:700;font-size:.88rem;margin-bottom:2px;}
+.bk-pkg-saeh{font-size:.75rem;color:var(--text-mid);}
+.bk-pkg-price{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--emerald);text-align:right;}
+.bk-pkg-price small{font-size:.68rem;font-weight:400;color:var(--text-mid);font-family:'Sarabun',sans-serif;display:block;}
+.bk-form{padding:18px 24px 24px;}
+.fst{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--emerald);margin:14px 0 9px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-mid);margin-bottom:4px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 13px;border:1.5px solid #E5E5E5;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg textarea{resize:vertical;min-height:75px;}
+.f-note{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:11px 13px;margin-bottom:14px;font-size:.78rem;color:var(--text-mid);line-height:1.6;}
+.f-note strong{color:#8B6914;}
+.btn-submit{width:100%;padding:13px;border-radius:8px;background:var(--emerald);color:#fff;border:none;font-family:'Sarabun',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-submit:hover{background:var(--emerald-mid);}
+.success-state{text-align:center;padding:36px 28px;}
+.success-icon{font-size:3rem;margin-bottom:1rem;}
+.success-state h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;margin-bottom:.5rem;}
+.success-state p{color:var(--text-mid);font-size:.88rem;line-height:1.7;}
+
+/* ══ COMPARE MODAL ══ */
+.cmp-hd{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.cmp-hd h2{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;}
+.cmp-table{width:100%;border-collapse:collapse;}
+.cmp-table th,.cmp-table td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+.cmp-table th{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text-light);width:140px;}
+.cmp-table td{font-size:.88rem;}
+.cmp-col-hd{background:var(--cream);border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:.85rem;}
+
+/* ══ CONTACT STRIP ══ */
+.contact-strip{background:var(--emerald);padding:40px 5%;text-align:center;}
+.contact-strip h2{font-family:'Playfair Display',serif;color:#fff;font-size:1.4rem;font-weight:900;margin-bottom:.5rem;}
+.contact-strip p{color:rgba(255,255,255,.65);font-size:.88rem;margin-bottom:1.4rem;}
+.contact-methods{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.cmethod{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px 22px;color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;transition:all .2s;}
+.cmethod:hover{background:rgba(201,168,76,.2);border-color:rgba(201,168,76,.5);}
+
+/* ══ FOOTER ══ */
+.c-footer{background:#111;padding:28px 5%;display:flex;align-items:center;justify-content:space-between;}
+.c-footer p{color:rgba(255,255,255,.3);font-size:.75rem;}
+
+/* ══ FADE-UP ══ */
+.fade-up{opacity:0;transform:translateY(20px);transition:all .6s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+
+/* ══════════════════════════════════
+   ADMIN — STYLES
+══════════════════════════════════ */
+#loginScreen{position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#0A0E14 0%,#121828 50%,#0A1208 100%);display:flex;align-items:center;justify-content:center;}
+.login-card{background:var(--surface);border:1px solid var(--dborder2);border-radius:20px;padding:44px 40px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:fadeUp .5s ease;}
+.login-logo{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:var(--gold-light);text-align:center;margin-bottom:3px;}
+.login-logo span{color:rgba(255,255,255,.4);}
+.login-sub{text-align:center;color:var(--dtext-mid);font-size:.8rem;margin-bottom:1.8rem;}
+.login-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--dtext-mid);margin-bottom:5px;display:block;}
+.login-input{width:100%;padding:11px 15px;background:var(--surface2);border:1.5px solid var(--dborder2);border-radius:8px;color:var(--dtext);font-family:'Sarabun',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;margin-bottom:14px;}
+.login-input:focus{border-color:var(--gold);}
+.login-btn{width:100%;padding:12px;border-radius:8px;background:var(--gold);color:#111;border:none;font-family:'Sarabun',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;margin-top:4px;}
+.login-btn:hover{background:var(--gold-light);}
+.login-back{width:100%;margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--dborder2);color:var(--dtext-mid);font-family:'Sarabun',sans-serif;font-size:.82rem;cursor:pointer;transition:all .2s;}
+.login-back:hover{background:rgba(255,255,255,.1);color:var(--dtext);}
+.login-err{color:var(--red);font-size:.8rem;text-align:center;margin-top:8px;display:none;}
+
+/* ADMIN LAYOUT */
+.a-sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--dborder);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.a-sidebar-logo{padding:22px 20px;border-bottom:1px solid var(--dborder);}
+.a-logo-text{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--gold-light);}
+.a-logo-text span{color:rgba(255,255,255,.3);}
+.a-badge{display:inline-block;background:var(--gold-dim);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:.58rem;font-weight:800;padding:2px 7px;border-radius:100px;letter-spacing:1px;margin-top:3px;}
+.a-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.a-nav-label{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--dtext-dim);padding:10px 10px 5px;}
+.a-nav-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--dtext-mid);font-size:.86rem;font-weight:500;margin-bottom:2px;}
+.a-nav-item:hover{background:var(--surface2);color:var(--dtext);}
+.a-nav-item.active{background:var(--gold-dim);color:var(--gold-light);font-weight:700;}
+.a-nav-icon{font-size:.95rem;width:18px;text-align:center;flex-shrink:0;}
+.a-nav-badge{margin-left:auto;background:var(--gold);color:#111;font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:100px;}
+.a-sidebar-foot{padding:14px;border-top:1px solid var(--dborder);display:flex;align-items:center;gap:9px;}
+.a-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6914);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#111;flex-shrink:0;}
+.a-admin-nm{font-size:.8rem;font-weight:700;color:var(--dtext);}
+.a-admin-role{font-size:.68rem;color:var(--dtext-mid);}
+.a-logout{background:none;border:none;color:var(--dtext-dim);cursor:pointer;font-size:.85rem;padding:4px;transition:color .2s;}
+.a-logout:hover{color:var(--red);}
+.a-main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.a-topbar{background:var(--surface);border-bottom:1px solid var(--dborder);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.a-topbar-title{font-weight:700;font-size:.95rem;color:var(--dtext);}
+.a-topbar-right{display:flex;align-items:center;gap:10px;}
+.a-top-btn{background:var(--gold);color:#111;border:none;border-radius:8px;padding:8px 16px;font-family:'Sarabun',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;}
+.a-top-btn:hover{background:var(--gold-light);}
+.a-view-site{background:rgba(255,255,255,.06);border:1px solid var(--dborder2);color:var(--dtext-mid);padding:7px 14px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.78rem;cursor:pointer;transition:all .2s;}
+.a-view-site:hover{background:rgba(255,255,255,.1);color:var(--dtext);}
+.a-content{flex:1;padding:24px 28px;}
+
+/* ADMIN CARDS */
+.a-card{background:var(--surface);border:1px solid var(--dborder);border-radius:12px;overflow:hidden;}
+.a-card-hd{padding:16px 20px;border-bottom:1px solid var(--dborder);display:flex;align-items:center;justify-content:space-between;}
+.a-card-title{font-weight:700;font-size:.92rem;color:var(--dtext);}
+.a-card-sub{font-size:.75rem;color:var(--dtext-mid);margin-top:2px;}
+
+/* STATS */
+.a-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.a-stat{background:var(--surface);border:1px solid var(--dborder);border-radius:12px;padding:18px 20px;}
+.a-stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.a-stat-trend{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:100px;}
+.a-stat-trend.up{background:var(--demerald-dim);color:var(--demerald);}
+.a-stat-num{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:var(--dtext);line-height:1;margin-bottom:3px;}
+.a-stat-label{font-size:.75rem;color:var(--dtext-mid);}
+
+/* PAGES */
+.a-page{display:none;}
+.a-page.active{display:block;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:9px 13px;text-align:left;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--dtext-dim);border-bottom:1px solid var(--dborder);}
+tbody tr{border-bottom:1px solid var(--dborder);transition:background .15s;}
+tbody tr:hover{background:var(--surface2);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:11px 13px;font-size:.85rem;color:var(--dtext-mid);vertical-align:middle;}
+.tbl-pkg-info{display:flex;align-items:center;gap:10px;}
+.tbl-thumb{width:44px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;overflow:hidden;}
+.tbl-thumb img{width:100%;height:100%;object-fit:cover;}
+.tbl-pkg-name{font-weight:700;font-size:.85rem;color:var(--dtext);}
+.tbl-pkg-saeh{font-size:.72rem;color:var(--dtext-mid);}
+.dbadge{display:inline-block;padding:2px 9px;border-radius:100px;font-size:.67rem;font-weight:700;}
+.dbadge-umrah{background:var(--demerald-dim);color:var(--demerald);}
+.dbadge-hajj{background:var(--gold-dim);color:var(--gold);}
+.dbadge-active{background:var(--demerald-dim);color:var(--demerald);}
+.dbadge-draft{background:rgba(255,255,255,.06);color:var(--dtext-dim);}
+.dbadge-inactive{background:var(--red-dim);color:var(--red);}
+.tbl-actions{display:flex;gap:5px;}
+.btn-tbl{background:var(--surface3);border:1px solid var(--dborder2);color:var(--dtext-mid);padding:4px 11px;border-radius:6px;font-family:'Sarabun',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-tbl:hover{color:var(--dtext);background:var(--surface2);}
+.btn-tbl.edit:hover{border-color:var(--blue);color:var(--blue);}
+.btn-tbl.del:hover{border-color:var(--red);color:var(--red);}
+
+/* TOOLBAR */
+.a-toolbar{display:flex;gap:9px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
+.a-search{flex:1;min-width:200px;padding:9px 13px;background:var(--surface);border:1.5px solid var(--dborder2);border-radius:8px;color:var(--dtext);font-family:'Sarabun',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s;}
+.a-search:focus{border-color:var(--gold);}
+.a-select{padding:9px 13px;background:var(--surface);border:1.5px solid var(--dborder2);border-radius:8px;color:var(--dtext);font-family:'Sarabun',sans-serif;font-size:.86rem;outline:none;-webkit-appearance:none;cursor:pointer;}
+
+/* PKG FORM MODAL */
+.a-modal-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+.a-modal-ov.open{display:flex;}
+.a-form-modal{background:var(--surface);border:1px solid var(--dborder2);border-radius:20px;width:100%;max-width:800px;margin:auto;animation:slideUp .3s ease;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.fm-hd{padding:22px 26px;border-bottom:1px solid var(--dborder);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(26,74,58,.15));}
+.fm-hd h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--gold-light);}
+.fm-hd p{font-size:.78rem;color:var(--dtext-mid);margin-top:2px;}
+.fm-close{background:rgba(255,255,255,.06);border:1px solid var(--dborder2);color:var(--dtext-mid);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:.85rem;}
+.fm-close:hover{background:var(--red-dim);color:var(--red);}
+.fm-tabs{display:flex;border-bottom:1px solid var(--dborder);padding:0 26px;}
+.fm-tab{padding:12px 16px;font-size:.8rem;font-weight:600;color:var(--dtext-mid);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;margin-bottom:-1px;display:flex;align-items:center;gap:5px;}
+.fm-tab:hover{color:var(--dtext);}
+.fm-tab.active{color:var(--gold-light);border-bottom-color:var(--gold);}
+.tab-panel{display:none;padding:22px 26px;}
+.tab-panel.active{display:block;}
+.fsec-title{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid rgba(201,168,76,.15);display:flex;align-items:center;gap:6px;}
+.afg{margin-bottom:16px;}
+.afg label{display:block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--dtext-mid);margin-bottom:5px;}
+.afg label .req{color:var(--red);margin-left:2px;}
+.afg input,.afg select,.afg textarea{width:100%;padding:10px 13px;background:var(--surface2);border:1.5px solid var(--dborder2);border-radius:8px;color:var(--dtext);font-family:'Sarabun',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.afg input:focus,.afg select:focus,.afg textarea:focus{border-color:var(--gold);}
+.afg textarea{resize:vertical;min-height:85px;}
+.afg-row{display:grid;gap:12px;}
+.afg-row.c2{grid-template-columns:1fr 1fr;}
+.afg-row.c3{grid-template-columns:1fr 1fr 1fr;}
+
+/* IMG UPLOAD */
+.img-zone{border:2px dashed var(--dborder2);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;background:var(--surface2);}
+.img-zone:hover,.img-zone.drag{border-color:var(--gold);background:var(--gold-dim);}
+.img-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.img-prev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+.img-prev{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/10;background:var(--surface3);}
+.img-prev img{width:100%;height:100%;object-fit:cover;}
+.img-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.7);color:#fff;border:none;width:20px;height:20px;border-radius:50%;font-size:.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.img-del:hover{background:var(--red);}
+.img-main-badge{position:absolute;bottom:3px;left:3px;background:var(--gold);color:#111;font-size:.58rem;font-weight:800;padding:1px 6px;border-radius:100px;}
+
+/* GRAD OPTIONS */
+.grad-opts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+.grad-opt{width:44px;height:32px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:border-color .2s;position:relative;}
+.grad-opt.sel{border-color:#fff;}
+.grad-opt.sel::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#fff;font-weight:800;}
+
+/* INCLUDES */
+.inc-list{display:flex;flex-direction:column;gap:7px;}
+.inc-row{display:flex;gap:7px;align-items:center;}
+.inc-row input{flex:1;padding:8px 12px;background:var(--surface2);border:1.5px solid var(--dborder2);border-radius:8px;color:var(--dtext);font-family:'Sarabun',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s;}
+.inc-row input:focus{border-color:var(--gold);}
+.del-inc{background:var(--red-dim);border:1px solid rgba(255,91,91,.2);color:var(--red);width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s;}
+.del-inc:hover{background:var(--red);color:#fff;}
+.add-inc{background:var(--surface3);border:1.5px dashed var(--dborder2);color:var(--dtext-mid);padding:8px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;width:100%;text-align:center;margin-top:4px;}
+.add-inc:hover{border-color:var(--demerald);color:var(--demerald);}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:var(--surface2);border-radius:8px;border:1px solid var(--dborder2);margin-bottom:10px;}
+.toggle-label{font-size:.86rem;font-weight:600;color:var(--dtext);}
+.toggle-sub{font-size:.72rem;color:var(--dtext-mid);}
+.toggle{position:relative;width:42px;height:22px;}
+.toggle input{opacity:0;width:0;height:0;}
+.tslider{position:absolute;inset:0;cursor:pointer;background:var(--surface3);border-radius:100px;transition:.3s;}
+.tslider::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.tslider{background:var(--demerald);}
+.toggle input:checked+.tslider::before{transform:translateX(20px);}
+
+/* FM FOOTER */
+.fm-foot{padding:16px 26px;border-top:1px solid var(--dborder);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.fm-foot-l{color:var(--dtext-dim);font-size:.75rem;}
+.fm-foot-r{display:flex;gap:8px;}
+.btn-cancel{background:var(--surface3);border:1px solid var(--dborder2);color:var(--dtext-mid);padding:9px 18px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-cancel:hover{color:var(--dtext);}
+.btn-draft{background:var(--blue-dim);border:1px solid rgba(91,155,255,.3);color:var(--blue);padding:9px 18px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-publish{background:var(--gold);color:#111;border:none;padding:9px 22px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:.86rem;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.btn-publish:hover{background:var(--gold-light);}
+
+/* CONFIRM */
+.a-confirm{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;}
+.a-confirm.open{display:flex;}
+.confirm-box{background:var(--surface);border:1px solid var(--dborder2);border-radius:16px;padding:30px;max-width:340px;width:100%;text-align:center;animation:slideUp .25s ease;}
+.confirm-icon{font-size:2.4rem;margin-bottom:10px;}
+.confirm-title{font-weight:800;font-size:.95rem;color:var(--dtext);margin-bottom:5px;}
+.confirm-msg{color:var(--dtext-mid);font-size:.82rem;line-height:1.6;margin-bottom:18px;}
+.confirm-btns{display:flex;gap:9px;}
+.btn-cc{flex:1;padding:10px;border-radius:8px;background:var(--surface3);border:1px solid var(--dborder2);color:var(--dtext-mid);font-family:'Sarabun',sans-serif;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-cd{flex:1;padding:10px;border-radius:8px;background:var(--red);border:none;color:#fff;font-family:'Sarabun',sans-serif;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-cd:hover{background:#ff3333;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;background:var(--surface);border:1px solid var(--dborder2);border-radius:10px;padding:13px 17px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 24px rgba(0,0,0,.4);transform:translateY(100px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);min-width:240px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--demerald);}
+.toast.error{border-left:3px solid var(--red);}
+.toast-msg{font-size:.86rem;font-weight:600;color:var(--dtext);}
+
+/* ANIM */
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .filter-row{grid-template-columns:1fr 1fr;}
+  .filter-btn{grid-column:span 2;width:100%;justify-content:center;}
+  .packages-grid{grid-template-columns:1fr 1fr;}
+  .m-grid{grid-template-columns:1fr;}
+  .m-cta-row{grid-template-columns:1fr;}
+  .m-includes{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;}
+  .a-stats{grid-template-columns:1fr 1fr;}
+  .afg-row.c3{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .packages-grid{grid-template-columns:1fr;}
+  .filter-row{grid-template-columns:1fr;}
+  .filter-btn{grid-column:1;}
+  .c-nav-contact{display:none;}
+  .a-sidebar{display:none;}
+  .a-main{margin-left:0;}
+  .a-stats{grid-template-columns:1fr;}
+  .afg-row.c2,.afg-row.c3{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     CUSTOMER VIEW
+══════════════════════════════════ -->
+<div id="customerView" class="active">
+
+  <nav class="c-nav">
+    <a class="logo" href="#">Nusuk<span>Hub</span></a>
+    <div class="c-nav-right">
+      <div class="c-nav-contact">📞 <strong>02-xxx-xxxx</strong> · Line: @nusuk</div>
+      <button class="c-nav-btn" onclick="openContactDirect()">ติดต่อเรา</button>
+      <button class="admin-link-btn" onclick="showAdminLogin()">⚙️ แอดมิน</button>
+    </div>
+  </nav>
+
+  <div class="hero-mini">
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-badge">☪ HAJJ & UMRAH MARKETPLACE</div>
+      <h1>แพ็กเกจ<em>ฮัจ & อุมเราะห์</em><br>จากแซห์ทั่วไทย</h1>
+      <div class="hero-arabic">رحلة إلى بيت الله الحرام</div>
+      <p>เปรียบเทียบแพ็กเกจจากแซห์ที่ผ่านการรับรอง จองตรง ราคาโปร่งใส ปลอดภัย</p>
+    </div>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-card">
+      <div class="filter-row">
+        <div class="fld"><label>ค้นหา</label><input type="text" id="searchInput" placeholder="ชื่อแพ็กเกจ หรือ แซห์..." oninput="filterPackages()"></div>
+        <div class="fld"><label>ประเภท</label>
+          <select id="typeFilter" onchange="filterPackages()">
+            <option value="">ทั้งหมด</option><option value="อุมเราะห์">อุมเราะห์</option><option value="ฮัจ">ฮัจ</option>
+          </select>
+        </div>
+        <div class="fld"><label>งบประมาณ</label>
+          <select id="budgetFilter" onchange="filterPackages()">
+            <option value="">ทุกระดับ</option><option value="low">ต่ำกว่า 50,000</option><option value="mid">50,000–100,000</option><option value="high">100,000+ บาท</option>
+          </select>
+        </div>
+        <div class="fld"><label>จังหวัด</label>
+          <select id="locationFilter" onchange="filterPackages()">
+            <option value="">ทุกจังหวัด</option><option value="กรุงเทพ">กรุงเทพฯ</option><option value="ปัตตานี">ปัตตานี</option><option value="ยะลา">ยะลา</option><option value="เชียงใหม่">เชียงใหม่</option><option value="สงขลา">สงขลา</option>
+          </select>
+        </div>
+        <button class="filter-btn" onclick="filterPackages()">🔍 ค้นหา</button>
+      </div>
+      <div class="filter-tags">
+        <span class="ftag" onclick="quickFilter('อุมเราะห์รอมฎอน')">อุมเราะห์รอมฎอน</span>
+        <span class="ftag" onclick="quickFilter('ฮัจ')">ฮัจ 2025</span>
+        <span class="ftag" onclick="quickFilter('VIP')">VIP</span>
+        <span class="ftag" onclick="quickFilter('ประหยัด')">ราคาประหยัด</span>
+        <span class="ftag" onclick="quickFilter('5 ดาว')">โรงแรม 5 ดาว</span>
+        <span class="ftag" onclick="clearFilters()">✕ ล้าง</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="packages-section">
+    <div class="sec-header">
+      <div><div class="sec-label">แพ็กเกจทั้งหมด · All Packages</div><div class="sec-title">เลือกแพ็กเกจที่เหมาะกับคุณ</div></div>
+      <div class="result-count">พบ <strong id="resultCount">0</strong> แพ็กเกจ</div>
+    </div>
+    <div class="packages-grid" id="packagesGrid"></div>
+    <div id="noResult" style="display:none;text-align:center;padding:60px 20px;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:.5rem;">ไม่พบแพ็กเกจที่ตรงกัน</div>
+      <div style="color:var(--text-mid);font-size:.88rem;">ลองเปลี่ยนตัวกรองหรือค้นหาด้วยคำอื่น</div>
+      <button onclick="clearFilters()" style="margin-top:1rem;background:var(--emerald);color:#fff;border:none;padding:9px 22px;border-radius:6px;font-family:'Sarabun',sans-serif;font-weight:700;cursor:pointer;">ล้างตัวกรอง</button>
+    </div>
+  </div>
+
+  <!-- COMPARE BAR -->
+  <div class="compare-bar" id="compareBar">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <div style="color:var(--gold);font-weight:700;font-size:.88rem;white-space:nowrap;">⚖️ เปรียบเทียบ</div>
+      <div class="compare-slots">
+        <div class="cslot" id="slot0">+ เพิ่มแพ็กเกจ<button class="rm" onclick="removeCompare(0)">✕</button></div>
+        <div class="cslot" id="slot1">+ เพิ่มแพ็กเกจ<button class="rm" onclick="removeCompare(1)">✕</button></div>
+        <div class="cslot" id="slot2">+ เพิ่มแพ็กเกจ<button class="rm" onclick="removeCompare(2)">✕</button></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span style="color:rgba(255,255,255,.5);font-size:.8rem;" id="cmpHint">เลือก 2–3 แพ็กเกจ</span>
+      <button class="btn-cmp-now" id="cmpBtn" disabled onclick="openCmpModal()">เปรียบเทียบ →</button>
+    </div>
+  </div>
+
+  <div class="contact-strip">
+    <h2>มีคำถาม? ติดต่อเราได้เลย</h2>
+    <p>ทีมงานพร้อมช่วยเหลือคุณเลือกแพ็กเกจที่เหมาะสมที่สุด</p>
+    <div class="contact-methods">
+      <a href="tel:02xxxxxxxx" class="cmethod">📞 02-xxx-xxxx</a>
+      <a href="mailto:info@nusuk.com" class="cmethod">✉️ info@nusuk.com</a>
+      <a href="#" class="cmethod">💬 Line: @nusuk</a>
+      <a href="#" class="cmethod">📘 Facebook</a>
+    </div>
+  </div>
+  <div class="c-footer">
+    <a class="logo" href="#">Nusuk<span style="color:rgba(255,255,255,.4)">Hub</span></a>
+    <p>© 2025 NusukHub · ตลาดกลางฮัจ & อุมเราะห์ประเทศไทย</p>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-bd" id="detailBd" onclick="if(event.target.id==='detailBd')closeDetail()">
+    <div class="modal-box" style="max-width:700px;">
+      <div class="modal-hd">
+        <div><div class="m-type" id="m-type"></div><div class="m-name" id="m-name"></div></div>
+        <button class="mclose" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="modal-body-pad">
+        <div class="m-saeh-card">
+          <div class="m-saeh-logo" id="m-saeh-logo"></div>
+          <div><div class="m-saeh-nm" id="m-saeh-nm"></div><div class="m-saeh-lc" id="m-saeh-lc"></div><div id="m-badges"></div></div>
+        </div>
+        <div class="m-grid" id="m-grid"></div>
+        <div class="m-desc-t">รายละเอียดแพ็กเกจ</div>
+        <div class="m-desc" id="m-desc"></div>
+        <div class="m-desc-t">สิ่งที่รวมในแพ็กเกจ</div>
+        <div class="m-includes" id="m-includes"></div>
+        <div class="m-price-row">
+          <div>
+            <div style="font-size:.78rem;color:var(--text-mid);margin-bottom:3px;">ราคาเริ่มต้น / ท่าน</div>
+            <div class="m-price-num" id="m-price"></div>
+            <div class="m-seats" id="m-seats"></div>
+          </div>
+          <button id="m-cmp-btn" onclick="toggleCmpFromModal()" style="background:rgba(26,74,58,.08);border:1px solid var(--emerald);color:var(--emerald);padding:8px 15px;border-radius:6px;font-family:'Sarabun',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;">+ เปรียบเทียบ</button>
+        </div>
+        <div class="m-cta-row">
+          <button class="btn-book-m" onclick="openBooking()">📝 จองแพ็กเกจนี้</button>
+          <button class="btn-contact-m" onclick="openContactFromDetail()">📞 ติดต่อแซห์</button>
+        </div>
+        <div class="m-contact-links" id="m-contact-links"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal-bd" id="bookingBd" onclick="if(event.target.id==='bookingBd')closeBooking()">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="bk-hd">
+        <h2>📝 ลงทะเบียนจอง</h2>
+        <p>กรอกข้อมูลเพื่อสำรองที่นั่ง ทีมงานจะติดต่อกลับภายใน 24 ชม.</p>
+        <button class="mclose" onclick="closeBooking()">✕</button>
+      </div>
+      <div class="bk-pkg-mini">
+        <div><div class="bk-pkg-nm" id="b-pkg-nm">—</div><div class="bk-pkg-saeh" id="b-saeh-nm">—</div></div>
+        <div class="bk-pkg-price" id="b-price"><small>ราคา/ท่าน</small>—</div>
+      </div>
+      <div class="bk-form" id="bk-form-content">
+        <div class="fst">ข้อมูลผู้จอง</div>
+        <div class="frow"><div class="fg"><label>ชื่อ *</label><input type="text" id="b-fname" placeholder="ชื่อ"></div><div class="fg"><label>นามสกุล *</label><input type="text" id="b-lname" placeholder="นามสกุล"></div></div>
+        <div class="frow"><div class="fg"><label>เบอร์โทร *</label><input type="tel" id="b-phone" placeholder="08x-xxx-xxxx"></div><div class="fg"><label>อีเมล</label><input type="email" id="b-email" placeholder="email@..."></div></div>
+        <div class="fg"><label>Line ID</label><input type="text" id="b-line" placeholder="(ถ้ามี)"></div>
+        <div class="fst">รายละเอียดการจอง</div>
+        <div class="frow">
+          <div class="fg"><label>จำนวนผู้เดินทาง *</label><select id="b-pax"><option>1 ท่าน</option><option>2 ท่าน</option><option>3 ท่าน</option><option>4 ท่าน</option><option>5 ท่านขึ้นไป</option></select></div>
+          <div class="fg"><label>วันที่ต้องการ</label><input type="text" id="b-date" placeholder="เช่น มีนาคม 2568"></div>
+        </div>
+        <div class="fg"><label>ข้อความเพิ่มเติม</label><textarea id="b-note" placeholder="เช่น ต้องการห้องพักคู่, มีผู้สูงอายุ..."></textarea></div>
+        <div class="f-note"><strong>📌 ขั้นตอนหลังจอง:</strong> ทีมงานจะติดต่อกลับภายใน 24 ชม. เพื่อยืนยันที่นั่ง ไม่มีค่าใช้จ่ายในการจองล่วงหน้า</div>
+        <button class="btn-submit" onclick="submitBooking()">✅ ส่งการจองล่วงหน้า</button>
+      </div>
+      <div id="bk-success" style="display:none;">
+        <div class="success-state">
+          <div class="success-icon">✅</div>
+          <h3>รับการจองแล้ว!</h3>
+          <p>ทีมงานจะติดต่อกลับภายใน <strong>24 ชั่วโมง</strong><br>ผ่านเบอร์โทรหรืออีเมลที่ให้ไว้</p>
+          <button onclick="closeBooking()" style="margin-top:1.2rem;background:var(--emerald);color:#fff;border:none;padding:11px 28px;border-radius:8px;font-family:'Sarabun',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE MODAL -->
+  <div class="modal-bd" id="cmpBd" onclick="if(event.target.id==='cmpBd')closeCmp()">
+    <div class="modal-box" style="max-width:840px;">
+      <div class="cmp-hd"><div><div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:2px;">เปรียบเทียบ</div><h2>เปรียบเทียบแพ็กเกจ</h2></div><button class="mclose" onclick="closeCmp()">✕</button></div>
+      <div style="overflow-x:auto;padding:0 28px 28px;"><table class="cmp-table" id="cmpTable"></table></div>
+    </div>
+  </div>
+
+</div><!-- /customerView -->
+
+<!-- ══════════════════════════════════
+     ADMIN LOGIN OVERLAY
+══════════════════════════════════ -->
+<div id="loginScreen" style="display:none;">
+  <div class="login-card">
+    <div class="login-logo">Nusuk<span>Hub</span></div>
+    <div class="login-sub">🔐 Admin Dashboard · หลังบ้าน</div>
+    <label class="login-label">ชื่อผู้ใช้</label>
+    <input class="login-input" type="text" id="loginUser" placeholder="admin" value="admin">
+    <label class="login-label">รหัสผ่าน</label>
+    <input class="login-input" type="password" id="loginPass" placeholder="••••••••" value="admin1234" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">เข้าสู่ระบบ →</button>
+    <button class="login-back" onclick="hideAdminLogin()">← กลับหน้าหลัก</button>
+    <div class="login-err" id="loginErr">⚠️ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+    <div style="text-align:center;margin-top:12px;font-size:.72rem;color:var(--dtext-dim);">Demo: admin / admin1234</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ADMIN VIEW
+══════════════════════════════════ -->
+<div id="adminView">
+
+  <aside class="a-sidebar">
+    <div class="a-sidebar-logo">
+      <div class="a-logo-text">Nusuk<span>Hub</span></div>
+      <div class="a-badge">ADMIN PANEL</div>
+    </div>
+    <nav class="a-nav">
+      <div class="a-nav-label">ภาพรวม</div>
+      <div class="a-nav-item active" onclick="showAPage('dashboard',this)"><span class="a-nav-icon">📊</span> Dashboard</div>
+      <div class="a-nav-label">จัดการข้อมูล</div>
+      <div class="a-nav-item" onclick="showAPage('packages',this)"><span class="a-nav-icon">🕌</span> แพ็กเกจ <span class="a-nav-badge" id="pkgBadge">0</span></div>
+      <div class="a-nav-item" onclick="showAPage('bookings',this)"><span class="a-nav-icon">📝</span> การจอง <span class="a-nav-badge" style="background:var(--red);color:#fff;">3</span></div>
+      <div class="a-nav-label">ระบบ</div>
+      <div class="a-nav-item" onclick="showAPage('settings',this)"><span class="a-nav-icon">⚙️</span> ตั้งค่า</div>
+    </nav>
+    <div class="a-sidebar-foot">
+      <div class="a-avatar">AD</div>
+      <div><div class="a-admin-nm">Admin</div><div class="a-admin-role">Super Admin</div></div>
+      <button class="a-logout" onclick="doLogout()" title="ออกจากระบบ">⏻</button>
+    </div>
+  </aside>
+
+  <main class="a-main">
+    <div class="a-topbar">
+      <div class="a-topbar-title" id="aTopTitle">📊 Dashboard</div>
+      <div class="a-topbar-right">
+        <button class="a-view-site" onclick="doLogout()">← หน้าลูกค้า</button>
+        <button class="a-top-btn" onclick="openAddPkg()">+ เพิ่มแพ็กเกจ</button>
+      </div>
+    </div>
+
+    <div class="a-content">
+
+      <!-- DASHBOARD -->
+      <div class="a-page active" id="apage-dashboard">
+        <div class="a-stats">
+          <div class="a-stat"><div class="a-stat-top"><span>🕌</span><span class="a-stat-trend up" id="s-trend">+0 เดือนนี้</span></div><div class="a-stat-num" id="s-pkgs">0</div><div class="a-stat-label">แพ็กเกจทั้งหมด</div></div>
+          <div class="a-stat"><div class="a-stat-top"><span>📝</span><span class="a-stat-trend up">3 ใหม่</span></div><div class="a-stat-num">12</div><div class="a-stat-label">การจองทั้งหมด</div></div>
+          <div class="a-stat"><div class="a-stat-top"><span>👤</span><span class="a-stat-trend up">4</span></div><div class="a-stat-num">4</div><div class="a-stat-label">แซห์ในระบบ</div></div>
+          <div class="a-stat"><div class="a-stat-top"><span>👁️</span><span class="a-stat-trend up">+34%</span></div><div class="a-stat-num">1,204</div><div class="a-stat-label">ผู้เข้าชมเดือนนี้</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="a-card"><div class="a-card-hd"><div><div class="a-card-title">แพ็กเกจล่าสุด</div></div></div><div style="padding:16px;" id="dashRecent"></div></div>
+          <div class="a-card"><div class="a-card-hd"><div><div class="a-card-title">การจองรอยืนยัน</div></div></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="background:var(--surface2);border-radius:8px;padding:11px;"><div style="font-weight:700;font-size:.85rem;color:var(--dtext);">อะหมัด มะลี</div><div style="font-size:.75rem;color:var(--dtext-mid);">อุมเราะห์รอมฎอน · 2 ท่าน</div><div style="font-size:.7rem;color:var(--gold);margin-top:3px;">📞 081-234-5678</div></div>
+              <div style="background:var(--surface2);border-radius:8px;padding:11px;"><div style="font-weight:700;font-size:.85rem;color:var(--dtext);">ฟาตีมะห์ สาแล</div><div style="font-size:.75rem;color:var(--dtext-mid);">ฮัจ 2025 VIP · 1 ท่าน</div><div style="font-size:.7rem;color:var(--gold);margin-top:3px;">📞 073-456-7890</div></div>
+              <div style="background:var(--surface2);border-radius:8px;padding:11px;"><div style="font-weight:700;font-size:.85rem;color:var(--dtext);">นาซีเราะห์ ดอเล๊าะ</div><div style="font-size:.75rem;color:var(--dtext-mid);">อุมเราะห์ประหยัด · 3 ท่าน</div><div style="font-size:.7rem;color:var(--gold);margin-top:3px;">📞 074-567-8901</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACKAGES PAGE -->
+      <div class="a-page" id="apage-packages">
+        <div class="a-toolbar">
+          <input class="a-search" type="text" placeholder="🔍 ค้นหาแพ็กเกจ..." id="pkgSearch" oninput="renderAdminTable()">
+          <select class="a-select" id="pkgTypeF" onchange="renderAdminTable()"><option value="">ทุกประเภท</option><option value="อุมเราะห์">อุมเราะห์</option><option value="ฮัจ">ฮัจ</option></select>
+          <select class="a-select" id="pkgStatusF" onchange="renderAdminTable()"><option value="">ทุกสถานะ</option><option value="active">เผยแพร่</option><option value="draft">แบบร่าง</option></select>
+        </div>
+        <div class="a-card">
+          <div class="a-card-hd"><div><div class="a-card-title">แพ็กเกจทั้งหมด</div><div class="a-card-sub" id="pkgTableSub"></div></div><button class="a-top-btn" onclick="openAddPkg()">+ เพิ่มแพ็กเกจ</button></div>
+          <div class="tbl-wrap"><table><thead><tr><th>แพ็กเกจ</th><th>ประเภท</th><th>ราคา</th><th>วันเดินทาง</th><th>ที่นั่ง</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="pkgTBody"></tbody></table></div>
+          <div id="pkgEmpty" style="display:none;text-align:center;padding:40px 20px;"><div style="font-size:2rem;opacity:.4;margin-bottom:8px;">🔍</div><div style="color:var(--dtext-mid);font-size:.88rem;">ไม่พบแพ็กเกจ</div></div>
+        </div>
+      </div>
+
+      <!-- BOOKINGS -->
+      <div class="a-page" id="apage-bookings">
+        <div class="a-card">
+          <div class="a-card-hd"><div><div class="a-card-title">การจองทั้งหมด</div><div class="a-card-sub">12 รายการ · รอยืนยัน 3 รายการ</div></div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>ผู้จอง</th><th>แพ็กเกจ</th><th>จำนวน</th><th>ติดต่อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>
+            <tr><td><strong style="color:var(--dtext);">อะหมัด มะลี</strong></td><td style="font-size:.8rem;">อุมเราะห์รอมฎอน 15 วัน</td><td>2 ท่าน</td><td style="font-size:.78rem;">081-234-5678</td><td><span class="dbadge" style="background:rgba(255,180,0,.1);color:#FFA500;">รอยืนยัน</span></td><td><div class="tbl-actions"><button class="btn-tbl" onclick="showToast('success','ยืนยันแล้ว')">✓</button><button class="btn-tbl del">ยกเลิก</button></div></td></tr>
+            <tr><td><strong style="color:var(--dtext);">ฟาตีมะห์ สาแล</strong></td><td style="font-size:.8rem;">ฮัจ 2025 VIP</td><td>1 ท่าน</td><td style="font-size:.78rem;">073-456-7890</td><td><span class="dbadge" style="background:rgba(255,180,0,.1);color:#FFA500;">รอยืนยัน</span></td><td><div class="tbl-actions"><button class="btn-tbl" onclick="showToast('success','ยืนยันแล้ว')">✓</button><button class="btn-tbl del">ยกเลิก</button></div></td></tr>
+            <tr><td><strong style="color:var(--dtext);">นาซีเราะห์ ดอเล๊าะ</strong></td><td style="font-size:.8rem;">อุมเราะห์ประหยัด</td><td>3 ท่าน</td><td style="font-size:.78rem;">074-567-8901</td><td><span class="dbadge dbadge-active">ยืนยันแล้ว</span></td><td><div class="tbl-actions"><button class="btn-tbl">รายละเอียด</button></div></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="a-page" id="apage-settings">
+        <div class="a-card" style="max-width:560px;">
+          <div class="a-card-hd"><div class="a-card-title">⚙️ ตั้งค่าเว็บไซต์</div></div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:13px;">
+            <div class="afg"><label>เบอร์โทรติดต่อ</label><input type="text" value="02-xxx-xxxx"></div>
+            <div class="afg"><label>อีเมล</label><input type="email" value="info@nusuk.com"></div>
+            <div class="afg"><label>Line ID</label><input type="text" value="@nusuk"></div>
+            <div class="toggle-row"><div><div class="toggle-label">เปิดรับการจองออนไลน์</div><div class="toggle-sub">ลูกค้ากรอกฟอร์มจองได้</div></div><label class="toggle"><input type="checkbox" checked><span class="tslider"></span></label></div>
+            <div class="toggle-row"><div><div class="toggle-label">แสดงระบบเปรียบเทียบ</div><div class="toggle-sub">Compare bar ด้านล่างหน้าเว็บ</div></div><label class="toggle"><input type="checkbox" checked><span class="tslider"></span></label></div>
+            <button class="btn-publish" style="width:fit-content;" onclick="showToast('success','บันทึกการตั้งค่าเรียบร้อย')">💾 บันทึก</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div><!-- /adminView -->
+
+<!-- PKG FORM MODAL -->
+<div class="a-modal-ov" id="pkgModal">
+  <div class="a-form-modal">
+    <div class="fm-hd"><div><h2 id="fmTitle">➕ เพิ่มแพ็กเกจ</h2><p id="fmSub">กรอกรายละเอียดให้ครบถ้วน</p></div><button class="fm-close" onclick="closePkgModal()">✕</button></div>
+    <div class="fm-tabs">
+      <div class="fm-tab active" onclick="switchTab(0,this)">📋 ข้อมูลหลัก</div>
+      <div class="fm-tab" onclick="switchTab(1,this)">🖼️ รูปภาพ</div>
+      <div class="fm-tab" onclick="switchTab(2,this)">📦 สิ่งที่รวม</div>
+      <div class="fm-tab" onclick="switchTab(3,this)">⚙️ ตั้งค่า</div>
+    </div>
+    <!-- TAB 0 -->
+    <div class="tab-panel active" id="tab0">
+      <div class="fsec-title">📋 ข้อมูลแพ็กเกจ</div>
+      <div class="afg"><label>ชื่อแพ็กเกจ<span class="req">*</span></label><input type="text" id="f-name" placeholder="เช่น อุมเราะห์รอมฎอน 15 วัน พรีเมียม"></div>
+      <div class="afg-row c2">
+        <div class="afg"><label>ประเภท</label><select id="f-type"><option value="อุมเราะห์">อุมเราะห์</option><option value="ฮัจ">ฮัจ</option></select></div>
+        <div class="afg"><label>แซห์</label><select id="f-saeh">
+          <option value="อัล-อามีน ทราเวล|กรุงเทพฯ|#1A4A3A|อล">อัล-อามีน (กรุงเทพฯ)</option>
+          <option value="นูร์ฮัจ อินเตอร์เนชันแนล|ปัตตานี|#8B6914|นู">นูร์ฮัจ (ปัตตานี)</option>
+          <option value="บารอกะห์ ทัวร์|เชียงใหม่|#2D2D4E|บา">บารอกะห์ (เชียงใหม่)</option>
+          <option value="ซาฟาร์ ทราเวล|ยะลา|#8B1A1A|ซา">ซาฟาร์ (ยะลา)</option>
+          <option value="มะดีนะห์ ทัวร์ กรุ๊ป|สงขลา|#1A4040|มะ">มะดีนะห์ (สงขลา)</option>
+        </select></div>
+      </div>
+      <div class="afg"><label>คำอธิบาย</label><textarea id="f-desc" placeholder="อธิบายจุดเด่นของแพ็กเกจ..."></textarea></div>
+      <div class="fsec-title">📅 การเดินทาง</div>
+      <div class="afg-row c3">
+        <div class="afg"><label>ระยะเวลา<span class="req">*</span></label><input type="text" id="f-duration" placeholder="15 วัน 12 คืน"></div>
+        <div class="afg"><label>วันเดินทาง<span class="req">*</span></label><input type="text" id="f-depart" placeholder="มี.ค.–เม.ย. 68"></div>
+        <div class="afg"><label>ที่นั่งคงเหลือ</label><input type="number" id="f-seats" placeholder="10" min="0"></div>
+      </div>
+      <div class="afg-row c2">
+        <div class="afg"><label>ระดับโรงแรม</label><input type="text" id="f-hotel" placeholder="5 ดาว (ใกล้มัสยิด)"></div>
+        <div class="afg"><label>จำนวนกรุ๊ปสูงสุด</label><input type="number" id="f-maxpax" placeholder="30"></div>
+      </div>
+      <div class="fsec-title">💰 ราคา</div>
+      <div class="afg-row c2">
+        <div class="afg"><label>ราคาเริ่มต้น (บาท/ท่าน)<span class="req">*</span></label><input type="number" id="f-price" placeholder="79900"></div>
+        <div class="afg"><label>แท็ก (คั่นด้วย ,)</label><input type="text" id="f-tags" placeholder="VIP, 5 ดาว, บินตรง"></div>
+      </div>
+    </div>
+    <!-- TAB 1 -->
+    <div class="tab-panel" id="tab1">
+      <div class="fsec-title">🖼️ รูปภาพ</div>
+      <div class="img-zone" id="imgZone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <input type="file" id="imgInput" multiple accept="image/*" onchange="handleImgSelect(this)">
+        <div style="font-size:2.2rem;margin-bottom:8px;">📸</div>
+        <div style="font-size:.88rem;color:var(--dtext-mid);">คลิกหรือลากรูปมาวาง</div>
+        <div style="font-size:.75rem;color:var(--dtext-dim);margin-top:4px;">JPG, PNG, WEBP · สูงสุด 5 รูป · 1200×800px</div>
+      </div>
+      <div class="img-prev-grid" id="imgPrevGrid"></div>
+      <div class="fsec-title" style="margin-top:20px;">🎨 สีพื้นหลัง</div>
+      <div style="font-size:.78rem;color:var(--dtext-mid);margin-bottom:8px;">ใช้เมื่อไม่มีรูปภาพ</div>
+      <div class="grad-opts" id="gradOpts"></div>
+    </div>
+    <!-- TAB 2 -->
+    <div class="tab-panel" id="tab2">
+      <div class="fsec-title">✅ สิ่งที่รวม</div>
+      <div class="inc-list" id="incList"></div>
+      <button class="add-inc" onclick="addIncRow()">+ เพิ่มรายการ</button>
+    </div>
+    <!-- TAB 3 -->
+    <div class="tab-panel" id="tab3">
+      <div class="fsec-title">⚙️ ตั้งค่า</div>
+      <div class="toggle-row"><div><div class="toggle-label">ยอดนิยม (Featured)</div><div class="toggle-sub">แสดงป้าย ⭐ ยอดนิยม</div></div><label class="toggle"><input type="checkbox" id="f-featured"><span class="tslider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">เผยแพร่ทันที</div><div class="toggle-sub">ลูกค้าจะเห็นแพ็กเกจนี้</div></div><label class="toggle"><input type="checkbox" id="f-publish" checked><span class="tslider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">รับการจองออนไลน์</div><div class="toggle-sub">ลูกค้ากรอกฟอร์มจองได้</div></div><label class="toggle"><input type="checkbox" id="f-booking" checked><span class="tslider"></span></label></div>
+      <div class="fsec-title" style="margin-top:20px;">⭐ รีวิว</div>
+      <div class="afg-row c2">
+        <div class="afg"><label>คะแนนเฉลี่ย</label><input type="number" id="f-stars" placeholder="4.9" min="0" max="5" step="0.1"></div>
+        <div class="afg"><label>จำนวนรีวิว</label><input type="number" id="f-reviews" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="fm-foot">
+      <div class="fm-foot-l">* จำเป็นต้องกรอก</div>
+      <div class="fm-foot-r">
+        <button class="btn-cancel" onclick="closePkgModal()">ยกเลิก</button>
+        <button class="btn-draft" onclick="savePkg('draft')">💾 แบบร่าง</button>
+        <button class="btn-publish" onclick="savePkg('active')">🚀 เผยแพร่</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="a-confirm" id="confirmModal">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">ลบแพ็กเกจนี้?</div>
+    <div class="confirm-msg" id="confirmMsg">ลบแล้วไม่สามารถย้อนกลับได้</div>
+    <div class="confirm-btns"><button class="btn-cc" onclick="closeConfirm()">ยกเลิก</button><button class="btn-cd" onclick="confirmDelete()">ลบเลย</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastIcon">✅</span><span class="toast-msg" id="toastMsg"></span></div>
+
+<script>
+// ══════════════════════════════════
+// SHARED DATA STORE
+// ══════════════════════════════════
+let packages = [
+  {id:1,name:'อุมเราะห์รอมฎอน 15 วัน พรีเมียม',type:'อุมเราะห์',saeh:'อัล-อามีน ทราเวล',saehLoc:'กรุงเทพฯ',saehColor:'#1A4A3A',saehInitials:'อล',saehPhone:'081-234-5678',saehEmail:'al-amin@email.com',saehLine:'alamin_travel',saehVerified:true,price:79900,depart:'มี.ค.–เม.ย. 68',duration:'15 วัน 12 คืน',hotel:'5 ดาว (ใกล้มัสยิด)',seats:8,maxPax:30,stars:4.9,reviews:128,gradient:'g1',featured:true,status:'active',tags:['อุมเราะห์รอมฎอน','5 ดาว','บินตรง','VIP'],desc:'แพ็กเกจอุมเราะห์พรีเมียมช่วงรอมฎอน พำนักโรงแรม 5 ดาวใกล้มัสยิดอัลฮะรอม มีไกด์ดูแลตลอด 24 ชม.',includes:['ตั๋วเครื่องบิน (บินตรง)','โรงแรม 5 ดาว มักกะห์','โรงแรม 5 ดาว มะดีนะห์','วีซ่าซาอุดีอาระเบีย','ประกันการเดินทาง','อาหาร 3 มื้อ/วัน','รถบัส AC','ไกด์ไทยมุสลิม','ชุดอิฮ์รอม (ชาย)','ซัมซัม 5 ลิตร'],images:[]},
+  {id:2,name:'ฮัจ 2025 แพ็กเกจ VIP พิเศษ',type:'ฮัจ',saeh:'นูร์ฮัจ อินเตอร์เนชันแนล',saehLoc:'ปัตตานี',saehColor:'#8B6914',saehInitials:'นู',saehPhone:'073-456-7890',saehEmail:'nurhaj@email.com',saehLine:'nurhaj_inter',saehVerified:true,price:185000,depart:'มิ.ย. 68',duration:'40 วัน 38 คืน',hotel:'5 ดาว (ใกล้คาบะห์)',seats:4,maxPax:20,stars:4.8,reviews:54,gradient:'g2',featured:false,status:'active',tags:['ฮัจ','VIP','5 ดาว'],desc:'แพ็กเกจฮัจ VIP กรุ๊ปเล็กไม่เกิน 20 ท่าน ดูแลใกล้ชิด มีที่ปรึกษาศาสนาร่วมเดินทาง',includes:['ตั๋ว Business','โรงแรม 5 ดาว มักกะห์','โรงแรม 5 ดาว มะดีนะห์','วีซ่าฮัจ','ประกันการเดินทาง','อาหาร 3 มื้อ','รถบัส AC','อาลีม','อุปกรณ์ฮัจ'],images:[]},
+  {id:3,name:'อุมเราะห์ประหยัด 10 วัน',type:'อุมเราะห์',saeh:'บารอกะห์ ทัวร์',saehLoc:'เชียงใหม่',saehColor:'#2D2D4E',saehInitials:'บา',saehPhone:'053-234-5678',saehEmail:'barokah@email.com',saehLine:'barokah_tour',saehVerified:true,price:42500,depart:'ทุกเดือน',duration:'10 วัน 8 คืน',hotel:'4 ดาว',seats:15,maxPax:45,stars:4.5,reviews:89,gradient:'g3',featured:false,status:'active',tags:['อุมเราะห์','ราคาประหยัด'],desc:'แพ็กเกจอุมเราะห์ราคาคุ้มค่า โรงแรม 4 ดาวสะอาด ออกเดินทางทุกเดือน',includes:['ตั๋วเครื่องบิน','โรงแรม 4 ดาว มักกะห์','โรงแรม 4 ดาว มะดีนะห์','วีซ่า','ประกัน','อาหารเช้า-เย็น','รถบัส AC'],images:[]},
+  {id:4,name:'อุมเราะห์ครอบครัว แพ็กเกจพิเศษ',type:'อุมเราะห์',saeh:'ซาฟาร์ ทราเวล',saehLoc:'ยะลา',saehColor:'#8B1A1A',saehInitials:'ซา',saehPhone:'073-789-0123',saehEmail:'safar@email.com',saehLine:'safar_travel',saehVerified:true,price:65000,depart:'ก.พ.–มี.ค. 68',duration:'12 วัน 10 คืน',hotel:'4 ดาว',seats:12,maxPax:40,stars:4.7,reviews:63,gradient:'g4',featured:false,status:'active',tags:['อุมเราะห์','ครอบครัว'],desc:'สำหรับครอบครัว มีดูแลพิเศษผู้สูงอายุและเด็ก ไกด์ใกล้ชิด',includes:['ตั๋วเครื่องบิน','โรงแรม 4 ดาว','วีซ่า','ประกัน','อาหาร 3 มื้อ','รถเข็น (ผู้สูงอายุ)'],images:[]},
+  {id:5,name:'อุมเราะห์รวมพิเศษ 20 วัน',type:'อุมเราะห์',saeh:'มะดีนะห์ ทัวร์ กรุ๊ป',saehLoc:'สงขลา',saehColor:'#1A4040',saehInitials:'มะ',saehPhone:'074-567-8901',saehEmail:'madinah@email.com',saehLine:'madinah_tour',saehVerified:true,price:95000,depart:'พ.ค. 68',duration:'20 วัน 18 คืน',hotel:'5 ดาว',seats:6,maxPax:35,stars:4.6,reviews:47,gradient:'g5',featured:false,status:'draft',tags:['อุมเราะห์','5 ดาว'],desc:'แพ็กเกจยาว 20 วัน เน้นอิบาดะห์อย่างเต็มที่ รวมทัวร์ประวัติศาสตร์',includes:['ตั๋ว','โรงแรม 5 ดาว มักกะห์','โรงแรม 5 ดาว มะดีนะห์','วีซ่า','ประกัน','อาหาร 3 มื้อ','ทัวร์ประวัติศาสตร์'],images:[]},
+  {id:6,name:'ฮัจ 2025 มาตรฐาน ราคาดี',type:'ฮัจ',saeh:'อัล-อามีน ทราเวล',saehLoc:'กรุงเทพฯ',saehColor:'#1A4A3A',saehInitials:'อล',saehPhone:'081-234-5678',saehEmail:'al-amin@email.com',saehLine:'alamin_travel',saehVerified:true,price:148000,depart:'มิ.ย. 68',duration:'35 วัน 33 คืน',hotel:'4 ดาว',seats:10,maxPax:50,stars:4.9,reviews:31,gradient:'g6',featured:false,status:'active',tags:['ฮัจ','มาตรฐาน'],desc:'แพ็กเกจฮัจมาตรฐานจากแซห์ประสบการณ์ 15 ปี ดูแลทุกขั้นตอน',includes:['ตั๋ว','โรงแรม 4 ดาว มักกะห์','โรงแรม 4 ดาว มะดีนะห์','วีซ่าฮัจ','ประกัน','อาหาร 3 มื้อ','อุปกรณ์ฮัจ'],images:[]},
+];
+let nextId = 7;
+let editingId = null;
+let deleteId = null;
+let currentPkg = null;
+let compareList = [];
+let imgPreviews = [];
+let selectedGrad = 'g1';
+const MAX_CMP = 3;
+const gradients = [
+  {id:'g1',style:'linear-gradient(135deg,#1A4A3A,#2D7A5F)'},
+  {id:'g2',style:'linear-gradient(135deg,#7B5200,#C9A84C)'},
+  {id:'g3',style:'linear-gradient(135deg,#1C1C3E,#3D3D70)'},
+  {id:'g4',style:'linear-gradient(135deg,#2C1810,#7A3B1E)'},
+  {id:'g5',style:'linear-gradient(135deg,#1A3A4A,#2D6A8F)'},
+  {id:'g6',style:'linear-gradient(135deg,#3A1A4A,#7A2D8F)'},
+];
+function gradStyle(id){ return (gradients.find(g=>g.id===id)||gradients[0]).style; }
+
+// ══ VIEW SWITCHER ══
+function showCustomer(){ document.getElementById('customerView').className='active'; document.getElementById('adminView').className=''; renderPackages(getFilteredList()); }
+function showAdmin(){ document.getElementById('customerView').className=''; document.getElementById('adminView').className='active'; updateAdminStats(); renderAdminTable(); renderDashRecent(); }
+
+// ══ ADMIN LOGIN ══
+function showAdminLogin(){ document.getElementById('loginScreen').style.display='flex'; }
+function hideAdminLogin(){ document.getElementById('loginScreen').style.display='none'; }
+function doLogin(){
+  const u=document.getElementById('loginUser').value;
+  const p=document.getElementById('loginPass').value;
+  if(u==='admin'&&p==='admin1234'){
+    hideAdminLogin();
+    showAdmin();
+    initGradOpts();
+    initIncList([]);
+  } else { document.getElementById('loginErr').style.display='block'; }
+}
+function doLogout(){ showCustomer(); }
+
+// ══ ADMIN NAV ══
+function showAPage(id,el){
+  document.querySelectorAll('.a-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.a-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('apage-'+id).classList.add('active');
+  el.classList.add('active');
+  const titles={dashboard:'📊 Dashboard',packages:'🕌 แพ็กเกจ',bookings:'📝 การจอง',settings:'⚙️ ตั้งค่า'};
+  document.getElementById('aTopTitle').textContent=titles[id]||id;
+}
+
+// ══ CUSTOMER RENDER ══
+function renderPackages(list){
+  const grid=document.getElementById('packagesGrid');
+  const no=document.getElementById('noResult');
+  document.getElementById('resultCount').textContent=list.length;
+  if(!list.length){grid.innerHTML='';no.style.display='block';return;}
+  no.style.display='none';
+  grid.innerHTML=list.map(p=>{
+    const inC=compareList.some(c=>c.id===p.id);
+    const imgSrc=p.images&&p.images[0]?p.images[0]:'';
+    return `<div class="pkg-card${p.featured?' featured':''} fade-up" data-id="${p.id}">
+      <div class="pkg-top ${p.gradient}">${imgSrc?`<img src="${imgSrc}" alt="">`:''}
+        <span class="pkg-top-emoji">${p.type==='ฮัจ'?'🕋':'🕌'}</span>
+        ${p.featured?'<div class="pkg-ribbon">⭐ ยอดนิยม</div>':''}
+        ${p.type==='ฮัจ'?'<div class="pkg-ribbon green">ฮัจ</div>':''}
+      </div>
+      <div class="pkg-body">
+        <div class="pkg-type">${p.type} · ${p.type==='ฮัจ'?'Hajj':'Umrah'}</div>
+        <div class="pkg-name">${p.name}</div>
+        <div class="pkg-saeh-row"><div class="saeh-dot" style="background:${p.saehColor}">${p.saehInitials}</div><div class="saeh-info"><strong>${p.saeh}</strong>📍 ${p.saehLoc} ${p.saehVerified?'✓':''}</div></div>
+        <div class="pkg-stars">★ ${p.stars} <span>(${p.reviews} รีวิว)</span></div>
+        <div class="pkg-chips"><span class="chip">📅 ${p.depart}</span><span class="chip">🏨 ${p.hotel}</span><span class="chip">🕐 ${p.duration}</span>${p.seats<=5?`<span class="chip" style="background:rgba(220,0,60,.08);color:#c00;">🔥 เหลือ ${p.seats} ที่</span>`:''}</div>
+        <div class="pkg-footer-row">
+          <div><div class="price-label">เริ่มต้น / ท่าน</div><div class="price-num">${p.price.toLocaleString()} <small>บาท</small></div></div>
+          <div class="pkg-action-btns">
+            <button class="btn-cmp${inC?' on':''}" onclick="event.stopPropagation();toggleCmp(${p.id})">⚖️</button>
+            <button class="btn-detail" onclick="event.stopPropagation();openDetail(${p.id})">ดูรายละเอียด</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+  document.querySelectorAll('.pkg-card[data-id]').forEach(card=>{
+    card.addEventListener('click',()=>openDetail(+card.dataset.id));
+  });
+}
+
+function getFilteredList(){
+  const search=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  const type=document.getElementById('typeFilter')?.value||'';
+  const budget=document.getElementById('budgetFilter')?.value||'';
+  const loc=document.getElementById('locationFilter')?.value||'';
+  return packages.filter(p=>{
+    if(p.status!=='active') return false;
+    const ms=!search||p.name.toLowerCase().includes(search)||p.saeh.toLowerCase().includes(search)||(p.tags||[]).some(t=>t.toLowerCase().includes(search));
+    const mt=!type||p.type===type;
+    const ml=!loc||p.saehLoc.includes(loc);
+    let mb=true;
+    if(budget==='low') mb=p.price<50000;
+    else if(budget==='mid') mb=p.price>=50000&&p.price<=100000;
+    else if(budget==='high') mb=p.price>100000;
+    return ms&&mt&&ml&&mb;
+  });
+}
+function filterPackages(){ renderPackages(getFilteredList()); }
+function quickFilter(tag){ document.getElementById('searchInput').value=tag; filterPackages(); }
+function clearFilters(){ document.getElementById('searchInput').value=''; document.getElementById('typeFilter').value=''; document.getElementById('budgetFilter').value=''; document.getElementById('locationFilter').value=''; filterPackages(); }
+
+// ══ DETAIL MODAL ══
+function openDetail(id){
+  const p=packages.find(x=>x.id===id);if(!p)return;currentPkg=p;
+  document.getElementById('m-type').textContent=`${p.type} · ${p.type==='ฮัจ'?'Hajj':'Umrah'}`;
+  document.getElementById('m-name').textContent=p.name;
+  const logo=document.getElementById('m-saeh-logo');
+  logo.textContent=p.saehInitials; logo.style.background=`linear-gradient(135deg,${p.saehColor},${p.saehColor}aa)`;
+  document.getElementById('m-saeh-nm').textContent=p.saeh;
+  document.getElementById('m-saeh-lc').textContent=`📍 ${p.saehLoc}`;
+  document.getElementById('m-badges').innerHTML=`${p.saehVerified?'<span class="mbadge g">✓ รับรอง</span>':''}<span class="mbadge">${p.type}</span>`;
+  document.getElementById('m-grid').innerHTML=[['ระยะเวลา',p.duration],['วันเดินทาง',p.depart],['โรงแรม',p.hotel],['ที่นั่งเหลือ',p.seats+' ท่าน'],['คะแนน',`★ ${p.stars} (${p.reviews})`],['กรุ๊ป',`สูงสุด ${p.maxPax} ท่าน`]].map(([l,v])=>`<div class="m-info-box"><div class="m-info-label">${l}</div><div class="m-info-val">${v}</div></div>`).join('');
+  document.getElementById('m-desc').textContent=p.desc||'';
+  document.getElementById('m-includes').innerHTML=(p.includes||[]).map(i=>`<div class="inc-item">${i}</div>`).join('');
+  document.getElementById('m-price').innerHTML=`${p.price.toLocaleString()} <small>บาท</small>`;
+  document.getElementById('m-seats').textContent=p.seats<=5?`🔥 เหลือ ${p.seats} ที่นั่ง!`:`มี ${p.seats} ที่นั่ง`;
+  const inC=compareList.some(c=>c.id===p.id);
+  document.getElementById('m-cmp-btn').textContent=inC?'✓ อยู่ในรายการ':'+ เปรียบเทียบ';
+  document.getElementById('m-contact-links').innerHTML=`<a href="tel:${p.saehPhone}" class="clink ph">📞 ${p.saehPhone}</a><a href="mailto:${p.saehEmail}" class="clink em">✉️ ${p.saehEmail}</a><a href="#" class="clink ln">💬 Line: ${p.saehLine}</a>`;
+  document.getElementById('detailBd').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDetail(){ document.getElementById('detailBd').classList.remove('open'); document.body.style.overflow=''; }
+
+// ══ BOOKING ══
+function openBooking(){
+  if(!currentPkg)return;
+  document.getElementById('b-pkg-nm').textContent=currentPkg.name;
+  document.getElementById('b-saeh-nm').textContent=currentPkg.saeh+' · '+currentPkg.saehLoc;
+  document.getElementById('b-price').innerHTML=`<small>ราคา/ท่าน</small>${currentPkg.price.toLocaleString()} บาท`;
+  document.getElementById('bk-form-content').style.display='block';
+  document.getElementById('bk-success').style.display='none';
+  closeDetail();
+  document.getElementById('bookingBd').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeBooking(){ document.getElementById('bookingBd').classList.remove('open'); document.body.style.overflow=''; }
+function openContactFromDetail(){ if(currentPkg) window.location.href=`tel:${currentPkg.saehPhone}`; }
+function openContactDirect(){ window.location.href='tel:02xxxxxxxx'; }
+function submitBooking(){
+  if(!document.getElementById('b-fname').value.trim()||!document.getElementById('b-phone').value.trim()){alert('กรุณากรอกชื่อและเบอร์โทร');return;}
+  document.getElementById('bk-form-content').style.display='none';
+  document.getElementById('bk-success').style.display='block';
+}
+
+// ══ COMPARE ══
+function toggleCmp(id){
+  const p=packages.find(x=>x.id===id);if(!p)return;
+  const idx=compareList.findIndex(c=>c.id===id);
+  if(idx>=0) compareList.splice(idx,1);
+  else { if(compareList.length>=MAX_CMP){alert('เปรียบเทียบได้สูงสุด 3 แพ็กเกจ');return;} compareList.push(p); }
+  updateCmpBar(); renderPackages(getFilteredList());
+}
+function toggleCmpFromModal(){ if(!currentPkg)return; toggleCmp(currentPkg.id); const inC=compareList.some(c=>c.id===currentPkg.id); document.getElementById('m-cmp-btn').textContent=inC?'✓ อยู่ในรายการ':'+ เปรียบเทียบ'; }
+function removeCompare(i){ compareList.splice(i,1); updateCmpBar(); renderPackages(getFilteredList()); }
+function updateCmpBar(){
+  const bar=document.getElementById('compareBar');
+  bar.classList.toggle('visible',compareList.length>0);
+  for(let i=0;i<3;i++){
+    const s=document.getElementById('slot'+i);
+    if(compareList[i]){ s.classList.add('filled'); s.childNodes[0].textContent=compareList[i].name.slice(0,22)+'…'; }
+    else { s.classList.remove('filled'); s.childNodes[0].textContent='+ เพิ่มแพ็กเกจ'; }
+  }
+  const btn=document.getElementById('cmpBtn');
+  btn.disabled=compareList.length<2;
+  document.getElementById('cmpHint').textContent=compareList.length<2?`เลือกอีก ${2-compareList.length} แพ็กเกจ`:`เลือก ${compareList.length} แพ็กเกจ`;
+}
+function openCmpModal(){
+  const rows=[['ประเภท',p=>p.type],['ราคา/ท่าน',p=>p.price.toLocaleString()+' บาท'],['ระยะเวลา',p=>p.duration],['วันเดินทาง',p=>p.depart],['โรงแรม',p=>p.hotel],['คะแนน',p=>`★ ${p.stars}`],['แซห์',p=>p.saeh],['ที่นั่งเหลือ',p=>p.seats+' ที่'],['บินตรง',p=>(p.tags||[]).includes('บินตรง')?'✓':'–']];
+  let html=`<thead><tr><th></th>${compareList.map(p=>`<td><div class="cmp-col-hd">${p.name.slice(0,28)}<br><small style="font-weight:400;color:var(--text-mid);">${p.saeh}</small></div></td>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(([l,fn])=>{ html+=`<tr><th>${l}</th>${compareList.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`; });
+  html+=`<tr><th>จอง</th>${compareList.map(p=>`<td><button onclick="currentPkg=packages.find(x=>x.id===${p.id});closeCmp();setTimeout(openBooking,200);" style="background:var(--emerald);color:#fff;border:none;padding:7px 14px;border-radius:6px;font-family:'Sarabun',sans-serif;font-weight:700;cursor:pointer;font-size:.8rem;">จองเลย</button></td>`).join('')}</tr>`;
+  html+='</tbody>';
+  document.getElementById('cmpTable').innerHTML=html;
+  document.getElementById('cmpBd').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeCmp(){ document.getElementById('cmpBd').classList.remove('open'); document.body.style.overflow=''; }
+
+// ══ ADMIN TABLE ══
+function renderAdminTable(){
+  const search=(document.getElementById('pkgSearch')?.value||'').toLowerCase();
+  const typeF=document.getElementById('pkgTypeF')?.value||'';
+  const statusF=document.getElementById('pkgStatusF')?.value||'';
+  let list=packages.filter(p=>{
+    const ms=!search||p.name.toLowerCase().includes(search)||p.saeh.toLowerCase().includes(search);
+    const mt=!typeF||p.type===typeF;
+    const ms2=!statusF||p.status===statusF;
+    return ms&&mt&&ms2;
+  });
+  const body=document.getElementById('pkgTBody');
+  const empty=document.getElementById('pkgEmpty');
+  document.getElementById('pkgTableSub').textContent=`แสดง ${list.length} จาก ${packages.length}`;
+  if(!list.length){body.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  body.innerHTML=list.map(p=>`<tr>
+    <td><div class="tbl-pkg-info"><div class="tbl-thumb" style="background:${gradStyle(p.gradient)}">${p.images&&p.images[0]?`<img src="${p.images[0]}" alt="">`:(p.type==='ฮัจ'?'🕋':'🕌')}</div><div><div class="tbl-pkg-name">${p.name}</div><div class="tbl-pkg-saeh">${p.saeh} · ${p.saehLoc}</div></div></div></td>
+    <td><span class="dbadge ${p.type==='ฮัจ'?'dbadge-hajj':'dbadge-umrah'}">${p.type}</span></td>
+    <td><strong style="color:var(--gold-light);">${p.price.toLocaleString()}</strong> <span style="font-size:.7rem;color:var(--dtext-dim);">฿</span></td>
+    <td style="font-size:.82rem;">${p.depart}</td>
+    <td style="color:${p.seats<=5?'var(--red)':'var(--dtext)'};">${p.seats} ที่</td>
+    <td><span class="dbadge ${p.status==='active'?'dbadge-active':'dbadge-draft'}">${p.status==='active'?'เผยแพร่':'แบบร่าง'}</span></td>
+    <td><div class="tbl-actions"><button class="btn-tbl edit" onclick="openEditPkg(${p.id})">✏️ แก้ไข</button><button class="btn-tbl del" onclick="openDeleteConfirm(${p.id})">🗑️</button></div></td>
+  </tr>`).join('');
+}
+
+function renderDashRecent(){
+  const el=document.getElementById('dashRecent');
+  if(!el) return;
+  el.innerHTML=packages.slice(-5).reverse().map(p=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--dborder);"><div style="width:34px;height:26px;border-radius:5px;background:${gradStyle(p.gradient)};display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;">${p.type==='ฮัจ'?'🕋':'🕌'}</div><div style="flex:1;overflow:hidden;"><div style="font-size:.82rem;font-weight:700;color:var(--dtext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div><div style="font-size:.7rem;color:var(--dtext-mid);">${p.saeh}</div></div><div style="font-size:.76rem;font-weight:700;color:var(--gold-light);white-space:nowrap;">${p.price.toLocaleString()}฿</div></div>`).join('');
+}
+
+function updateAdminStats(){
+  const n=packages.length;
+  document.getElementById('s-pkgs').textContent=n;
+  document.getElementById('s-trend').textContent=`${n} แพ็กเกจ`;
+  document.getElementById('pkgBadge').textContent=n;
+}
+
+// ══ PKG FORM ══
+function openAddPkg(){
+  editingId=null;
+  document.getElementById('fmTitle').textContent='➕ เพิ่มแพ็กเกจใหม่';
+  document.getElementById('fmSub').textContent='กรอกรายละเอียดให้ครบถ้วน';
+  resetForm(); switchTab(0,document.querySelectorAll('.fm-tab')[0]);
+  document.getElementById('pkgModal').classList.add('open');
+}
+function openEditPkg(id){
+  editingId=id;
+  const p=packages.find(x=>x.id===id);if(!p)return;
+  document.getElementById('fmTitle').textContent='✏️ แก้ไขแพ็กเกจ';
+  document.getElementById('fmSub').textContent=p.name;
+  document.getElementById('f-name').value=p.name;
+  document.getElementById('f-type').value=p.type;
+  document.getElementById('f-desc').value=p.desc||'';
+  document.getElementById('f-duration').value=p.duration||'';
+  document.getElementById('f-depart').value=p.depart||'';
+  document.getElementById('f-seats').value=p.seats||'';
+  document.getElementById('f-hotel').value=p.hotel||'';
+  document.getElementById('f-maxpax').value=p.maxPax||'';
+  document.getElementById('f-price').value=p.price||'';
+  document.getElementById('f-tags').value=(p.tags||[]).join(', ');
+  document.getElementById('f-featured').checked=!!p.featured;
+  document.getElementById('f-publish').checked=p.status==='active';
+  document.getElementById('f-booking').checked=true;
+  document.getElementById('f-stars').value=p.stars||'';
+  document.getElementById('f-reviews').value=p.reviews||'';
+  selectedGrad=p.gradient||'g1'; updateGradSel();
+  initIncList(p.includes||[]);
+  imgPreviews=[...(p.images||[])]; renderImgPrev();
+  switchTab(0,document.querySelectorAll('.fm-tab')[0]);
+  document.getElementById('pkgModal').classList.add('open');
+}
+function closePkgModal(){ document.getElementById('pkgModal').classList.remove('open'); }
+function resetForm(){
+  ['f-name','f-desc','f-duration','f-depart','f-seats','f-hotel','f-maxpax','f-price','f-tags','f-stars','f-reviews'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f-type').value='อุมเราะห์';
+  document.getElementById('f-featured').checked=false;
+  document.getElementById('f-publish').checked=true;
+  document.getElementById('f-booking').checked=true;
+  selectedGrad='g1'; updateGradSel();
+  initIncList([]);
+  imgPreviews=[]; renderImgPrev();
+}
+
+let activeTab=0;
+function switchTab(idx,el){
+  activeTab=idx;
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  document.querySelectorAll('.fm-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+
+function savePkg(statusOverride){
+  const name=document.getElementById('f-name').value.trim();
+  const price=parseInt(document.getElementById('f-price').value)||0;
+  if(!name){showToast('error','กรุณากรอกชื่อแพ็กเกจ');switchTab(0,document.querySelectorAll('.fm-tab')[0]);return;}
+  if(!price){showToast('error','กรุณากรอกราคา');switchTab(0,document.querySelectorAll('.fm-tab')[0]);return;}
+  const saehRaw=document.getElementById('f-saeh').value.split('|');
+  const tags=document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const includes=[...document.querySelectorAll('.inc-row input')].map(i=>i.value.trim()).filter(Boolean);
+  const status=statusOverride||(document.getElementById('f-publish').checked?'active':'draft');
+  const pkg={
+    id:editingId||nextId++,name,price,type:document.getElementById('f-type').value,
+    saeh:saehRaw[0]||'',saehLoc:saehRaw[1]||'',saehColor:saehRaw[2]||'#1A4A3A',saehInitials:saehRaw[3]||'??',
+    saehPhone:'',saehEmail:'',saehLine:'',saehVerified:true,
+    desc:document.getElementById('f-desc').value,
+    duration:document.getElementById('f-duration').value,
+    depart:document.getElementById('f-depart').value,
+    maxPax:parseInt(document.getElementById('f-maxpax').value)||30,
+    seats:parseInt(document.getElementById('f-seats').value)||0,
+    hotel:document.getElementById('f-hotel').value,
+    stars:parseFloat(document.getElementById('f-stars').value)||0,
+    reviews:parseInt(document.getElementById('f-reviews').value)||0,
+    featured:document.getElementById('f-featured').checked,
+    gradient:selectedGrad,tags,includes,images:[...imgPreviews],status,
+  };
+  if(editingId){ const idx=packages.findIndex(p=>p.id===editingId);if(idx>=0)packages[idx]=pkg; showToast('success','แก้ไขแพ็กเกจเรียบร้อย ✓'); }
+  else { packages.push(pkg); showToast('success','เพิ่มแพ็กเกจสำเร็จ 🚀'); }
+  closePkgModal(); renderAdminTable(); renderDashRecent(); updateAdminStats();
+}
+
+// ══ DELETE ══
+function openDeleteConfirm(id){
+  deleteId=id;
+  const p=packages.find(x=>x.id===id);
+  document.getElementById('confirmMsg').textContent=`ลบ "${p?.name}" ใช่หรือไม่?`;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); deleteId=null; }
+function confirmDelete(){
+  if(!deleteId)return;
+  packages=packages.filter(p=>p.id!==deleteId);
+  closeConfirm(); renderAdminTable(); renderDashRecent(); updateAdminStats();
+  showToast('success','ลบแพ็กเกจเรียบร้อย');
+}
+
+// ══ IMAGES ══
+function handleImgSelect(input){
+  Array.from(input.files).slice(0,5-imgPreviews.length).forEach(f=>{
+    const r=new FileReader(); r.onload=e=>{imgPreviews.push(e.target.result);renderImgPrev();}; r.readAsDataURL(f);
+  }); input.value='';
+}
+function handleDrop(e){
+  e.preventDefault(); document.getElementById('imgZone').classList.remove('drag');
+  Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')).slice(0,5-imgPreviews.length).forEach(f=>{
+    const r=new FileReader(); r.onload=ev=>{imgPreviews.push(ev.target.result);renderImgPrev();}; r.readAsDataURL(f);
+  });
+}
+function renderImgPrev(){
+  document.getElementById('imgPrevGrid').innerHTML=imgPreviews.map((src,i)=>`<div class="img-prev"><img src="${src}" alt="">${i===0?'<div class="img-main-badge">หลัก</div>':''}<button class="img-del" onclick="removeImg(${i})">✕</button></div>`).join('');
+  document.getElementById('imgZone').style.display=imgPreviews.length>=5?'none':'';
+}
+function removeImg(i){ imgPreviews.splice(i,1); renderImgPrev(); }
+
+// ══ GRAD ══
+function initGradOpts(){
+  document.getElementById('gradOpts').innerHTML=gradients.map(g=>`<div class="grad-opt${g.id===selectedGrad?' sel':''}" id="gopt-${g.id}" style="background:${g.style}" onclick="selectGrad('${g.id}')"></div>`).join('');
+}
+function selectGrad(id){ selectedGrad=id; updateGradSel(); }
+function updateGradSel(){ document.querySelectorAll('.grad-opt').forEach(el=>el.classList.toggle('sel',el.id===`gopt-${selectedGrad}`)); }
+
+// ══ INCLUDES ══
+function initIncList(list){
+  const cont=document.getElementById('incList');
+  if(!cont)return;
+  cont.innerHTML='';
+  (list.length?list:['ตั๋วเครื่องบิน','วีซ่าซาอุดีอาระเบีย','ประกันการเดินทาง']).forEach(v=>addIncRow(v));
+}
+function addIncRow(val=''){
+  const cont=document.getElementById('incList');
+  const row=document.createElement('div'); row.className='inc-row';
+  row.innerHTML=`<input type="text" placeholder="เช่น ตั๋วเครื่องบิน..." value="${val}"><button class="del-inc" onclick="this.parentElement.remove()">✕</button>`;
+  cont.appendChild(row);
+}
+
+// ══ TOAST ══
+function showToast(type,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastIcon').textContent=type==='success'?'✅':'❌';
+  document.getElementById('toastMsg').textContent=msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ══ SCROLL OBSERVER ══
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+
+// ══ KEYBOARD ══
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePkgModal(); closeConfirm(); closeDetail(); closeBooking(); closeCmp(); } });
+
+// ══ INIT ══
+renderPackages(packages.filter(p=>p.status==='active'));
+</script>
+</body>
+</html>
