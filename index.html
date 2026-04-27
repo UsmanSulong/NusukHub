@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NusukHub — ฮัจ & อุมเราะห์</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Sarabun:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════
@@ -639,14 +640,13 @@ tbody td{padding:11px 13px;font-size:.85rem;color:var(--dtext-mid);vertical-alig
   <div class="login-card">
     <div class="login-logo">Nusuk<span>Hub</span></div>
     <div class="login-sub">🔐 Admin Dashboard · หลังบ้าน</div>
-    <label class="login-label">ชื่อผู้ใช้</label>
-    <input class="login-input" type="text" id="loginUser" placeholder="admin" value="admin">
+    <label class="login-label">อีเมล</label>
+    <input class="login-input" type="email" id="loginUser" placeholder="admin@email.com" autocomplete="email">
     <label class="login-label">รหัสผ่าน</label>
-    <input class="login-input" type="password" id="loginPass" placeholder="••••••••" value="admin1234" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="login-btn" onclick="doLogin()">เข้าสู่ระบบ →</button>
+    <input class="login-input" type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">เข้าสู่ระบบ →</button>
     <button class="login-back" onclick="hideAdminLogin()">← กลับหน้าหลัก</button>
-    <div class="login-err" id="loginErr">⚠️ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
-    <div style="text-align:center;margin-top:12px;font-size:.72rem;color:var(--dtext-dim);">Demo: admin / admin1234</div>
+    <div class="login-err" id="loginErr" style="display:none;"></div>
   </div>
 </div>
 
@@ -884,19 +884,70 @@ function showCustomer(){ document.getElementById('customerView').className='acti
 function showAdmin(){ document.getElementById('customerView').className=''; document.getElementById('adminView').className='active'; updateAdminStats(); renderAdminTable(); renderDashRecent(); }
 
 // ══ ADMIN LOGIN ══
-function showAdminLogin(){ document.getElementById('loginScreen').style.display='flex'; }
+function showAdminLogin(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginErr').textContent='';
+}
 function hideAdminLogin(){ document.getElementById('loginScreen').style.display='none'; }
-function doLogin(){
-  const u=document.getElementById('loginUser').value;
-  const p=document.getElementById('loginPass').value;
-  if(u==='admin'&&p==='admin1234'){
+
+async function doLogin(){
+  const email = document.getElementById('loginUser').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginErr');
+
+  if(!email || !pass){
+    err.textContent='⚠️ กรุณากรอกอีเมลและรหัสผ่าน';
+    err.style.display='block'; return;
+  }
+
+  // loading state
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังเข้าสู่ระบบ...';
+  err.style.display = 'none';
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
+    if(error) throw error;
+
+    // success
     hideAdminLogin();
     showAdmin();
     initGradOpts();
     initIncList([]);
-  } else { document.getElementById('loginErr').style.display='block'; }
+
+    // show admin email in sidebar
+    const adminNm = document.querySelector('.a-admin-nm');
+    if(adminNm) adminNm.textContent = data.user.email.split('@')[0];
+    const adminRole = document.querySelector('.a-admin-role');
+    if(adminRole) adminRole.textContent = data.user.email;
+
+  } catch(e) {
+    err.textContent = '⚠️ ' + (e.message === 'Invalid login credentials'
+      ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+      : e.message);
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'เข้าสู่ระบบ →';
+  }
 }
-function doLogout(){ showCustomer(); }
+
+async function doLogout(){
+  await db.auth.signOut();
+  showCustomer();
+}
+
+// Auto-restore session if already logged in
+async function checkSession(){
+  const { data: { session } } = await db.auth.getSession();
+  if(session){
+    // user is already logged in — but stay on customer page unless they click admin
+    const adminNm = document.querySelector('.a-admin-nm');
+    if(adminNm) adminNm.textContent = session.user.email.split('@')[0];
+  }
+}
 
 // ══ ADMIN NAV ══
 function showAPage(id,el){
@@ -1236,8 +1287,313 @@ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isInt
 // ══ KEYBOARD ══
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closePkgModal(); closeConfirm(); closeDetail(); closeBooking(); closeCmp(); } });
 
-// ══ INIT ══
-renderPackages(packages.filter(p=>p.status==='active'));
+// ══════════════════════════════════
+// SUPABASE CONNECTION
+// ══════════════════════════════════
+const SUPA_URL = 'https://gbgxvmsidbtdbtjjwqta.supabase.co';
+const SUPA_KEY = 'sb_publishable_RxBZd6spudnH8WlyT7wFJg_8XumDouP';
+const { createClient } = supabase;
+const db = createClient(SUPA_URL, SUPA_KEY);
+
+// loading state
+function showLoading(){
+  document.getElementById('packagesGrid').innerHTML = `
+    <div style="grid-column:1/-1;text-align:center;padding:60px 20px;">
+      <div style="font-size:2.5rem;margin-bottom:12px;animation:spin 1s linear infinite;display:inline-block;">🕌</div>
+      <div style="font-weight:700;color:var(--text-mid);">กำลังโหลดแพ็กเกจ...</div>
+    </div>`;
+  document.getElementById('resultCount').textContent = '...';
+}
+function showLoadingAdmin(){
+  const b=document.getElementById('pkgTBody');
+  if(b) b.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--dtext-mid);">⏳ กำลังโหลด...</td></tr>';
+}
+
+// ── LOAD PACKAGES FROM SUPABASE ──
+async function loadPackagesFromDB(){
+  showLoading();
+  try {
+    const { data, error } = await db
+      .from('packages')
+      .select(\`*, saeh(*)\`)
+      .eq('status','active')
+      .order('created_at', { ascending: false });
+    if(error) throw error;
+    // map DB rows → local format
+    packages = data.map(r => mapDBRow(r));
+    renderPackages(packages);
+  } catch(e) {
+    console.warn('Supabase error, using local data:', e.message);
+    renderPackages(packages.filter(p=>p.status==='active'));
+  }
+}
+
+// ── LOAD ALL PACKAGES (ADMIN) ──
+async function loadAllPackagesFromDB(){
+  showLoadingAdmin();
+  try {
+    const { data, error } = await db
+      .from('packages')
+      .select(\`*, saeh(*)\`)
+      .order('created_at', { ascending: false });
+    if(error) throw error;
+    packages = data.map(r => mapDBRow(r));
+    renderAdminTable();
+    renderDashRecent();
+    updateAdminStats();
+  } catch(e) {
+    console.warn('Supabase admin load error:', e.message);
+    renderAdminTable();
+  }
+}
+
+// ── MAP DB ROW → LOCAL FORMAT ──
+function mapDBRow(r){
+  const s = r.saeh || {};
+  return {
+    id: r.id,
+    name: r.name,
+    type: r.type,
+    desc: r.description || '',
+    price: r.price,
+    duration: r.duration || '',
+    depart: r.depart_date || '',
+    hotel: r.hotel_level || '',
+    seats: r.seats_left || 0,
+    maxPax: r.max_pax || 30,
+    stars: parseFloat(r.stars) || 0,
+    reviews: r.reviews || 0,
+    gradient: r.gradient || 'g1',
+    featured: r.featured || false,
+    status: r.status,
+    tags: r.tags || [],
+    includes: r.includes || [],
+    images: r.images || [],
+    saeh: s.name || '',
+    saehLoc: s.location || '',
+    saehColor: s.color || '#1A4A3A',
+    saehInitials: s.initials || '??',
+    saehPhone: s.phone || '',
+    saehEmail: s.email || '',
+    saehLine: s.line_id || '',
+    saehVerified: s.verified || false,
+    _saehId: r.saeh_id,
+  };
+}
+
+// ── SAVE PACKAGE TO SUPABASE ──
+async function savePkgToDB(pkg, isNew){
+  // upload images first if base64
+  const uploadedImages = [];
+  for(const img of pkg.images){
+    if(img.startsWith('data:')){
+      const url = await uploadImageToDB(img);
+      if(url) uploadedImages.push(url);
+    } else {
+      uploadedImages.push(img); // already URL
+    }
+  }
+
+  const row = {
+    saeh_id: pkg._saehId || null,
+    name: pkg.name,
+    type: pkg.type,
+    description: pkg.desc,
+    price: pkg.price,
+    duration: pkg.duration,
+    depart_date: pkg.depart,
+    hotel_level: pkg.hotel,
+    seats_left: pkg.seats,
+    max_pax: pkg.maxPax,
+    stars: pkg.stars,
+    reviews: pkg.reviews,
+    gradient: pkg.gradient,
+    featured: pkg.featured,
+    status: pkg.status,
+    tags: pkg.tags,
+    includes: pkg.includes,
+    images: uploadedImages,
+  };
+
+  let error;
+  if(isNew){
+    const res = await db.from('packages').insert([row]).select();
+    error = res.error;
+    if(!error && res.data && res.data[0]) pkg.id = res.data[0].id;
+  } else {
+    const res = await db.from('packages').update(row).eq('id', pkg.id);
+    error = res.error;
+  }
+  return error;
+}
+
+// ── UPLOAD IMAGE TO SUPABASE STORAGE ──
+async function uploadImageToDB(base64DataUrl){
+  try {
+    const res = await fetch(base64DataUrl);
+    const blob = await res.blob();
+    const ext = blob.type.split('/')[1] || 'jpg';
+    const filename = `pkg-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { data, error } = await db.storage
+      .from('package-images')
+      .upload(filename, blob, { contentType: blob.type, upsert: false });
+    if(error) throw error;
+    const { data: { publicUrl } } = db.storage.from('package-images').getPublicUrl(filename);
+    return publicUrl;
+  } catch(e) {
+    console.warn('Image upload failed:', e.message);
+    return null;
+  }
+}
+
+// ── DELETE PACKAGE FROM SUPABASE ──
+async function deletePkgFromDB(id){
+  const { error } = await db.from('packages').delete().eq('id', id);
+  return error;
+}
+
+// ── SAVE BOOKING TO SUPABASE ──
+async function saveBookingToDB(booking){
+  const { error } = await db.from('bookings').insert([booking]);
+  return error;
+}
+
+// ── REALTIME SUBSCRIPTION ──
+function subscribeRealtime(){
+  db.channel('nusuk-realtime')
+    .on('postgres_changes', {
+      event: '*', schema: 'public', table: 'packages'
+    }, () => {
+      loadPackagesFromDB();
+      if(document.getElementById('adminView').classList.contains('active')){
+        loadAllPackagesFromDB();
+      }
+    })
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'bookings'
+    }, payload => {
+      const booking = payload.new;
+      showToast('success', `📝 จองใหม่: ${booking.fname} ${booking.lname}`);
+    })
+    .subscribe();
+}
+
+// ── OVERRIDE savePkg TO USE DB ──
+const _originalSavePkg = savePkg;
+window.savePkg = async function(statusOverride){
+  const name=document.getElementById('f-name').value.trim();
+  const price=parseInt(document.getElementById('f-price').value)||0;
+  if(!name){showToast('error','กรุณากรอกชื่อแพ็กเกจ');switchTab(0,document.querySelectorAll('.fm-tab')[0]);return;}
+  if(!price){showToast('error','กรุณากรอกราคา');switchTab(0,document.querySelectorAll('.fm-tab')[0]);return;}
+
+  const saehRaw=document.getElementById('f-saeh').value.split('|');
+  const tags=document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const includes=[...document.querySelectorAll('.inc-row input')].map(i=>i.value.trim()).filter(Boolean);
+  const status=statusOverride||(document.getElementById('f-publish').checked?'active':'draft');
+
+  // get saeh_id from DB
+  const saehName = saehRaw[0] || '';
+  let saehId = null;
+  try {
+    const { data } = await db.from('saeh').select('id').eq('name', saehName).single();
+    if(data) saehId = data.id;
+  } catch(e){}
+
+  const pkg = {
+    id: editingId || null,
+    name, price,
+    type: document.getElementById('f-type').value,
+    saeh: saehName,
+    saehLoc: saehRaw[1]||'',
+    saehColor: saehRaw[2]||'#1A4A3A',
+    saehInitials: saehRaw[3]||'??',
+    saehPhone:'', saehEmail:'', saehLine:'', saehVerified:true,
+    _saehId: saehId,
+    desc: document.getElementById('f-desc').value,
+    duration: document.getElementById('f-duration').value,
+    depart: document.getElementById('f-depart').value,
+    maxPax: parseInt(document.getElementById('f-maxpax').value)||30,
+    seats: parseInt(document.getElementById('f-seats').value)||0,
+    hotel: document.getElementById('f-hotel').value,
+    stars: parseFloat(document.getElementById('f-stars').value)||0,
+    reviews: parseInt(document.getElementById('f-reviews').value)||0,
+    featured: document.getElementById('f-featured').checked,
+    gradient: selectedGrad, tags, includes,
+    images: [...imgPreviews],
+    status,
+  };
+
+  showToast('success', '⏳ กำลังบันทึก...');
+  const error = await savePkgToDB(pkg, !editingId);
+  if(error){
+    showToast('error', 'บันทึกไม่สำเร็จ: ' + error.message);
+    return;
+  }
+  closePkgModal();
+  showToast('success', editingId ? 'แก้ไขแพ็กเกจเรียบร้อย ✓' : 'เพิ่มแพ็กเกจสำเร็จ 🚀');
+  await loadAllPackagesFromDB();
+};
+
+// ── OVERRIDE confirmDelete TO USE DB ──
+window.confirmDelete = async function(){
+  if(!deleteId) return;
+  showToast('success','⏳ กำลังลบ...');
+  const error = await deletePkgFromDB(deleteId);
+  if(error){ showToast('error','ลบไม่สำเร็จ: '+error.message); return; }
+  closeConfirm();
+  showToast('success','ลบแพ็กเกจเรียบร้อย');
+  await loadAllPackagesFromDB();
+};
+
+// ── OVERRIDE submitBooking TO USE DB ──
+window.submitBooking = async function(){
+  const fname=document.getElementById('b-fname').value.trim();
+  const lname=document.getElementById('b-lname').value.trim();
+  const phone=document.getElementById('b-phone').value.trim();
+  if(!fname||!phone){alert('กรุณากรอกชื่อและเบอร์โทร');return;}
+
+  const btn = document.querySelector('.btn-submit');
+  if(btn){ btn.disabled=true; btn.textContent='⏳ กำลังส่ง...'; }
+
+  const booking = {
+    package_id: currentPkg?.id || null,
+    package_name: currentPkg?.name || '',
+    saeh_name: currentPkg?.saeh || '',
+    fname, lname, phone,
+    email: document.getElementById('b-email').value.trim(),
+    line_id: document.getElementById('b-line').value.trim(),
+    pax: parseInt(document.getElementById('b-pax').value)||1,
+    travel_date: document.getElementById('b-date').value.trim(),
+    note: document.getElementById('b-note').value.trim(),
+    status: 'pending',
+  };
+
+  const error = await saveBookingToDB(booking);
+  if(btn){ btn.disabled=false; btn.textContent='✅ ส่งการจองล่วงหน้า'; }
+  if(error){ alert('เกิดข้อผิดพลาด: '+error.message); return; }
+  document.getElementById('bk-form-content').style.display='none';
+  document.getElementById('bk-success').style.display='block';
+};
+
+// ── OVERRIDE showAdmin TO LOAD FROM DB ──
+const _origShowAdmin = showAdmin;
+window.showAdmin = function(){
+  document.getElementById('customerView').className='';
+  document.getElementById('adminView').className='active';
+  loadAllPackagesFromDB();
+  initGradOpts();
+  initIncList([]);
+};
+
+// ── CSS FOR SPIN ANIMATION ──
+const spinStyle = document.createElement('style');
+spinStyle.textContent = '@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}';
+document.head.appendChild(spinStyle);
+
+// ── INIT ──
+loadPackagesFromDB();
+subscribeRealtime();
+checkSession();
 </script>
 </body>
 </html>
